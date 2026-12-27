@@ -1328,6 +1328,7 @@ export function drawGoldText(ctx, text, x, y, font, {
   shadowBlur = 24,
   color = 'gold',
   letterSpacing = 0,
+  maxWidth = 960,
 } = {}) {
   if (alpha <= 0.01) return;
   ctx.save();
@@ -1357,14 +1358,14 @@ export function drawGoldText(ctx, text, x, y, font, {
   ctx.shadowColor = 'rgba(0, 0, 0, 0.78)';
   ctx.shadowBlur = shadowBlur;
   ctx.shadowOffsetY = 5;
-  ctx.fillText(text, x, y);
+  ctx.fillText(text, x, y, maxWidth);
 
   // Subtle crisp inner highlight pass for embossed gold sheen
   if (color === 'gold') {
     ctx.shadowBlur = 14;
     ctx.shadowColor = 'rgba(255, 206, 98, 0.42)';
     ctx.shadowOffsetY = 0;
-    ctx.fillText(text, x, y);
+    ctx.fillText(text, x, y, maxWidth);
   }
   ctx.restore();
 }

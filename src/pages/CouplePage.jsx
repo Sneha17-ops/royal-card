@@ -40,25 +40,41 @@ export function CouplePage({ onOpenVideo, onReplay }) {
 
         <LotusDivider light delay={0.25} />
 
-        {/* Circular Real Couple Photo Frame with Rotating Antique Gold Halo */}
+        {/* Circular Real Couple Photo Frame with Twin Counter-Rotating Star-Studded Antique Gold Halos */}
         <motion.div
           className="couple-circle-stage"
-          initial={{ opacity: 0, scale: 0.82 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1.35, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          initial={{ opacity: 0, scale: 0.78, filter: 'blur(6px)' }}
+          animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+          transition={{ duration: 1.7, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
         >
+          <motion.div
+            className="couple-aura-pulse"
+            animate={{ scale: [0.96, 1.12, 0.96], opacity: [0.45, 0.85, 0.45] }}
+            transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
+            aria-hidden="true"
+          />
+
+          {/* Outer ring rotating clockwise with golden pearl dots */}
           <motion.svg
-            viewBox="0 0 280 280"
+            viewBox="0 0 300 300"
             fill="none"
-            className="couple-orbit-svg"
+            className="couple-orbit-svg couple-orbit-outer"
             animate={{ rotate: 360 }}
-            transition={{ duration: 54, repeat: Infinity, ease: 'linear' }}
+            transition={{ duration: 48, repeat: Infinity, ease: 'linear' }}
             aria-hidden="true"
           >
-            <circle cx="140" cy="140" r="134" stroke="url(#goldOrbit)" strokeWidth="1.4" strokeDasharray="6 8" />
-            <circle cx="140" cy="140" r="126" stroke="rgba(246, 227, 170, 0.42)" strokeWidth="1" />
+            <circle cx="150" cy="150" r="142" stroke="url(#goldOrbit)" strokeWidth="1.5" strokeDasharray="6 9" />
+            {[0, 60, 120, 180, 240, 300].map((deg) => (
+              <circle
+                key={deg}
+                cx={150 + Math.cos((deg * Math.PI) / 180) * 142}
+                cy={150 + Math.sin((deg * Math.PI) / 180) * 142}
+                r="3.2"
+                fill="#FFF4CE"
+              />
+            ))}
             <defs>
-              <linearGradient id="goldOrbit" x1="0" y1="0" x2="280" y2="280" gradientUnits="userSpaceOnUse">
+              <linearGradient id="goldOrbit" x1="0" y1="0" x2="300" y2="300" gradientUnits="userSpaceOnUse">
                 <stop offset="0%" stopColor="#FFF4CE" />
                 <stop offset="50%" stopColor="#C99636" />
                 <stop offset="100%" stopColor="#FFF4CE" />
@@ -66,25 +82,40 @@ export function CouplePage({ onOpenVideo, onReplay }) {
             </defs>
           </motion.svg>
 
+          {/* Inner delicate ring rotating counter-clockwise */}
+          <motion.svg
+            viewBox="0 0 280 280"
+            fill="none"
+            className="couple-orbit-svg"
+            animate={{ rotate: -360 }}
+            transition={{ duration: 36, repeat: Infinity, ease: 'linear' }}
+            aria-hidden="true"
+          >
+            <circle cx="140" cy="140" r="127" stroke="rgba(246, 227, 170, 0.56)" strokeWidth="1.1" strokeDasharray="2 7" />
+          </motion.svg>
+
           <motion.div
             className="couple-circle-frame"
             animate={{ y: [0, -5, 0] }}
             transition={{ duration: 6.5, repeat: Infinity, ease: 'easeInOut' }}
           >
-            <img
+            <motion.img
               src={WEDDING_CONFIG.couplePhoto}
               alt={`${WEDDING_CONFIG.brideName} and ${WEDDING_CONFIG.groomName}`}
               className="couple-real-photo"
+              animate={{ scale: [1.7, 1.78, 1.7] }}
+              transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }}
             />
+            <span className="couple-photo-sheen" aria-hidden="true" />
           </motion.div>
         </motion.div>
 
-        {/* Anjali weds Suyasha */}
+        {/* Anjali weds Suyasha — unclipped flowing gold script reveal */}
         <motion.div
           className="couple-names-block"
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1.15, delay: 0.65, ease: [0.22, 1, 0.36, 1] }}
+          initial={{ opacity: 0, y: 20, filter: 'blur(5px)' }}
+          animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+          transition={{ duration: 1.45, delay: 0.72, ease: [0.22, 1, 0.36, 1] }}
         >
           <span className="couple-script-name">{WEDDING_CONFIG.brideName}</span>
           <span className="couple-weds-word">weds</span>

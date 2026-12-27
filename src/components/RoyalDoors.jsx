@@ -76,14 +76,14 @@ export function RoyalDoors({ isOpen, onOpen }) {
           aria-label="Open the Singh Family Royal Wedding Invitation"
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 1.25, delay: 1.65, ease: 'easeInOut' }}
+          transition={{ duration: 1.5, delay: 2.1, ease: 'easeInOut' }}
         >
           <div className="doors-stage">
             {/* Radiant golden courtyard light spilling from behind the doors */}
             <motion.div
               className="doors-light-spill"
-              animate={opening ? { opacity: [0, 1, 0.25], scaleX: [0.05, 1.35, 1.8] } : { opacity: 0 }}
-              transition={{ duration: 1.45, ease: [0.22, 1, 0.36, 1] }}
+              animate={opening ? { opacity: [0, 1, 0.55, 0.18], scaleX: [0.04, 1.15, 1.55, 2.0] } : { opacity: [0.16, 0.34, 0.16], scaleX: 0.06 }}
+              transition={opening ? { duration: 2.6, ease: [0.22, 1, 0.36, 1] } : { duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}
               aria-hidden="true"
             />
 
@@ -96,7 +96,7 @@ export function RoyalDoors({ isOpen, onOpen }) {
                   ? { rotateY: -108, boxShadow: '28px 0 50px rgba(0,0,0,0.72)' }
                   : { rotateY: 0, boxShadow: '0 0 0 rgba(0,0,0,0)' }
               }
-              transition={{ duration: 2.8, ease: [0.64, 0.04, 0.24, 1] }}
+              transition={{ duration: 3.4, ease: [0.64, 0.02, 0.22, 1] }}
             >
               <div className="door-edge-trim" />
             </motion.div>
@@ -110,7 +110,7 @@ export function RoyalDoors({ isOpen, onOpen }) {
                   ? { rotateY: 108, boxShadow: '-28px 0 50px rgba(0,0,0,0.72)' }
                   : { rotateY: 0, boxShadow: '0 0 0 rgba(0,0,0,0)' }
               }
-              transition={{ duration: 2.8, ease: [0.64, 0.04, 0.24, 1] }}
+              transition={{ duration: 3.4, ease: [0.64, 0.02, 0.22, 1] }}
             >
               <div className="door-edge-trim" />
             </motion.div>
@@ -120,8 +120,8 @@ export function RoyalDoors({ isOpen, onOpen }) {
             {/* Center Wax Seal & Royal Prompt */}
             <motion.div
               className="doors-centerpiece"
-              animate={opening ? { opacity: 0, scale: 1.2, filter: 'blur(4px)' } : { opacity: 1, scale: 1 }}
-              transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+              animate={opening ? { opacity: 0, scale: 1.32, filter: 'blur(6px)' } : { opacity: 1, scale: 1 }}
+              transition={{ duration: 1.25, ease: [0.22, 1, 0.36, 1] }}
             >
               <motion.p
                 className="doors-mantra"
@@ -156,11 +156,21 @@ export function RoyalDoors({ isOpen, onOpen }) {
                 <span className="seal-halo" aria-hidden="true" />
                 <span className="seal-halo seal-halo-2" aria-hidden="true" />
                 <span className="seal-ring" aria-hidden="true">
-                  <svg className="seal-ornament-svg" viewBox="0 0 200 200" fill="none">
-                    <circle cx="100" cy="100" r="95" stroke="url(#goldGradSeal)" strokeWidth="1.2" strokeDasharray="3 5" opacity="0.95" />
-                    <circle cx="100" cy="100" r="83" stroke="url(#goldGradSeal)" strokeWidth="1.6" />
+                  <svg className="seal-ornament-svg" viewBox="0 0 220 220" fill="none">
+                    <circle cx="110" cy="110" r="104" stroke="url(#goldGradSeal)" strokeWidth="1.2" strokeDasharray="4 6" opacity="0.95" />
+                    <circle cx="110" cy="110" r="94" stroke="url(#goldGradSeal)" strokeWidth="1.6" />
+                    <circle cx="110" cy="110" r="85" stroke="rgba(255, 240, 196, 0.45)" strokeWidth="0.9" strokeDasharray="2 5" />
+                    {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
+                      <circle
+                        key={deg}
+                        cx={110 + Math.cos((deg * Math.PI) / 180) * 104}
+                        cy={110 + Math.sin((deg * Math.PI) / 180) * 104}
+                        r="2.6"
+                        fill="#FFF2C4"
+                      />
+                    ))}
                     <defs>
-                      <linearGradient id="goldGradSeal" x1="0" y1="0" x2="200" y2="200" gradientUnits="userSpaceOnUse">
+                      <linearGradient id="goldGradSeal" x1="0" y1="0" x2="220" y2="220" gradientUnits="userSpaceOnUse">
                         <stop offset="0%" stopColor="#FFF1C2" />
                         <stop offset="45%" stopColor="#C9A24B" />
                         <stop offset="100%" stopColor="#8F6B24" />
@@ -175,8 +185,8 @@ export function RoyalDoors({ isOpen, onOpen }) {
                     <path d="M39.5 18.8C45 15 49 10 50.5 5.5c-6 2.2-10.2 5.8-12.8 11.2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
                     <path d="M10 21c7-2.2 14.5-1.4 22 1.8 7.5-3.2 15-4 22-1.8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
                   </svg>
-                  <span className="seal-monogram">SF</span>
-                  <span className="seal-caption">{WEDDING_CONFIG.familyName}</span>
+                  <span className="seal-monogram">AS</span>
+                  <span className="seal-caption">{WEDDING_CONFIG.brideName} &amp; {WEDDING_CONFIG.groomName}</span>
                 </span>
               </motion.button>
 

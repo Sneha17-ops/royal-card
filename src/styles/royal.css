@@ -1947,3 +1947,48 @@ html, body, #root {
 .diya-row-couple {
   margin-top: 8px;
 }
+
+/* ==========================================================================
+   V5: UNIQUE PHOTO AURA, SHEEN SWEEP & ZERO-CLIPPING CURSIVE PROTECTION
+   ========================================================================== */
+.couple-aura-pulse {
+  position: absolute;
+  inset: -26px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(246, 206, 110, 0.38) 0%, rgba(168, 30, 58, 0.14) 55%, transparent 74%);
+  pointer-events: none;
+}
+
+.couple-photo-sheen {
+  position: absolute;
+  inset: -20%;
+  background: linear-gradient(120deg, transparent 36%, rgba(255, 246, 210, 0.24) 50%, transparent 64%);
+  transform: translateX(-120%);
+  animation: coupleSheenSweep 6.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes coupleSheenSweep {
+  0%, 35% { transform: translateX(-120%); }
+  65%, 100% { transform: translateX(120%); }
+}
+
+.couple-names-block,
+.couple-script-name,
+.opening-family-title {
+  overflow: visible !important;
+  padding-inline: 18px !important;
+}
+
+.couple-script-name {
+  display: inline-block;
+  padding-top: 2px;
+  padding-bottom: 4px;
+}
+
+.seal-caption {
+  font-size: 0.44rem !important;
+  letter-spacing: 0.16em !important;
+  line-height: 1.2;
+  white-space: nowrap;
+}

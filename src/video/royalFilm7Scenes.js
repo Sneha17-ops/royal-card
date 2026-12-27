@@ -400,9 +400,9 @@ function renderScene1(ctx, t, assets) {
     drawGoldText(ctx, '॥ श्री गणेशाय नमः ॥', W * 0.5, 675 + yOff, '600 42px "Noto Serif Devanagari", serif', { alpha: tA, t, color: 'ivory', sheen: false });
     drawLotusDivider(ctx, W * 0.5, 738 + yOff, 190, tA);
     drawGoldText(ctx, 'THE MOST AWAITED', W * 0.5, 815 + yOff, '600 40px "Cinzel", serif', { alpha: tA, t, color: 'ivory', letterSpacing: 7 });
-    drawGoldText(ctx, 'WEDDING', W * 0.5, 932 + yOff, '700 120px "Cinzel Decorative", serif', { alpha: tA, t, color: 'gold', shadowBlur: 38 });
-    drawGoldText(ctx, 'OF THE', W * 0.5, 1030 + yOff, 'italic 500 42px "Cormorant Garamond", serif', { alpha: tA, t, color: 'ivory', sheen: false });
-    drawGoldText(ctx, 'SINGH FAMILY', W * 0.5, 1118 + yOff, '700 68px "Cinzel Decorative", serif', { alpha: tA, t, color: 'gold', letterSpacing: 5 });
+    drawGoldText(ctx, 'WEDDING', W * 0.5, 932 + yOff, '700 108px "Cinzel Decorative", serif', { alpha: tA, t, color: 'gold', shadowBlur: 38, maxWidth: 780 });
+    drawGoldText(ctx, 'OF THE', W * 0.5, 1030 + yOff, 'italic 500 42px "Cormorant Garamond", serif', { alpha: tA, t, color: 'ivory', sheen: false, maxWidth: 760 });
+    drawGoldText(ctx, 'SINGH FAMILY', W * 0.5, 1118 + yOff, '700 62px "Cinzel Decorative", serif', { alpha: tA, t, color: 'gold', letterSpacing: 4, maxWidth: 780 });
 
     drawOrnateScrollCartouche(ctx, W * 0.5, 1345 + yOff, 610, 68, tA);
     drawGoldText(ctx, 'Anjali  ♡  Suyasha', W * 0.5, 1347 + yOff, '400 50px "Great Vibes", cursive', { alpha: tA, t, color: 'gold' });
@@ -447,9 +447,9 @@ function renderScene1(ctx, t, assets) {
       ctx.arc(0, 0, 122, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
-      drawGoldText(ctx, 'SF', 0, -10, '700 84px "Cinzel Decorative", serif', { t, color: 'gold' });
-      drawGoldText(ctx, 'SINGH FAMILY', 0, 54, '600 18px "Cinzel", serif', { t, color: 'ivory', letterSpacing: 4, sheen: false });
-      drawGoldText(ctx, '27 JANUARY 2027', 0, 210, '600 32px "Cinzel", serif', { t, color: 'gold', letterSpacing: 7 });
+      drawGoldText(ctx, 'AS', 0, -10, '700 84px "Cinzel Decorative", serif', { t, color: 'gold' });
+      drawGoldText(ctx, 'ANJALI & SUYASHA', 0, 56, '600 16px "Cinzel", serif', { t, color: 'ivory', letterSpacing: 3.5, sheen: false, maxWidth: 210 });
+      drawGoldText(ctx, '27 JANUARY 2027', 0, 210, '600 32px "Cinzel", serif', { t, color: 'gold', letterSpacing: 7, maxWidth: 880 });
       ctx.restore();
     }
   }
@@ -608,8 +608,8 @@ function renderScene5(ctx, t, assets) {
     ctx.fill();
     ctx.stroke();
 
-    drawGoldText(ctx, c.date, cx, cy - 42, '700 28px "Cinzel", serif', { alpha: a, t, color: c.border, letterSpacing: 6, sheen: false });
-    drawGoldText(ctx, c.title, cx, cy + 28, '700 44px "Cormorant Garamond", serif', { alpha: a, t, color: 'ivory', sheen: false });
+    drawGoldText(ctx, c.date, cx, cy - 42, '700 28px "Cinzel", serif', { alpha: a, t, color: c.border, letterSpacing: 5, sheen: false, maxWidth: 680 });
+    drawGoldText(ctx, c.title, cx, cy + 28, '700 42px "Cormorant Garamond", serif', { alpha: a, t, color: 'ivory', sheen: false, maxWidth: 680 });
     ctx.restore();
   }
 
@@ -725,10 +725,33 @@ export function renderFilmFrame(ctx, t, assets) {
   const inFade = idx > 0 ? clamp((time - current.start) / fadeDur) : 1;
 
   if (inFade < 1 && idx > 0) {
+    const e = easeInOutCubic(inFade);
     scenes[idx - 1].fn(ctx, time, assets);
+
+    // Unique Royal Curtain-Scale-Settle transition between every scene!
     ctx.save();
-    ctx.globalAlpha = easeInOutCubic(inFade);
+    ctx.globalAlpha = e;
+    const arriveScale = 1.045 - 0.045 * e;
+    ctx.translate(W * 0.5, H * 0.5);
+    ctx.scale(arriveScale, arriveScale);
+    ctx.translate(-W * 0.5, -H * 0.5);
     current.fn(ctx, time, assets);
+    ctx.restore();
+
+    // Symmetrical golden parting light bloom + champagne shimmer seam
+    const peak = Math.sin(inFade * Math.PI);
+    const spread = W * 0.5 * e;
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    const aura = ctx.createRadialGradient(W * 0.5, H * 0.5, 20, W * 0.5, H * 0.5, 760);
+    aura.addColorStop(0, `rgba(255, 232, 168, ${(peak * 0.24).toFixed(3)})`);
+    aura.addColorStop(1, 'rgba(255, 190, 82, 0)');
+    ctx.fillStyle = aura;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.fillStyle = `rgba(255, 238, 186, ${(peak * 0.45).toFixed(3)})`;
+    ctx.fillRect(W * 0.5 - spread - 3, 0, 6, H);
+    ctx.fillRect(W * 0.5 + spread - 3, 0, 6, H);
     ctx.restore();
   } else {
     current.fn(ctx, time, assets);

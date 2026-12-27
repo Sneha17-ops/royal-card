@@ -9,7 +9,7 @@ import { OpeningPage } from './pages/AnnouncementPage';
 import { CouplePage } from './pages/CouplePage';
 import { NightVideoStudio } from './pages/NightVideoStudio';
 
-const AUTO_ADVANCE_MS = 9500; // calm hold on Page 1 before revealing Anjali weds Suyasha
+const AUTO_ADVANCE_MS = 7500; // smooth automatic move from Page 1 -> Page 2 (Anjali weds Suyasha)
 
 const PAGE_VARIANTS = {
   enter: (dir) => ({
