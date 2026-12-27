@@ -1,10 +1,10 @@
 /**
  * Rock-Solid Video Audio Engine using the user's trimmed Aaj Sajeya WAV file
- * (21s–92s cut -> plays cleanly from 0.0s with zero offset!).
+ * (21s–121s cut -> exact 100s match, plays cleanly from 0.0s with zero loop seam!).
  * Simultaneously feeds live speakers + MediaStreamAudioDestinationNode for MP4/WebM export.
  */
 
-export const CINEMA_DURATION = 98; // seconds — calm, smooth 7-scene royal wedding film
+export const CINEMA_DURATION = 100; // seconds — matches 21s-121s trimmed WAV exactly!
 export const FILM_AUDIO_URL = '/audio/aaj-sajeya-film.wav';
 
 export class CinemaAudioEngine {
@@ -98,7 +98,7 @@ export class CinemaAudioEngine {
     this._ensureGraph();
 
     const seekAndStart = () => {
-      const dur = Number.isFinite(el.duration) && el.duration > 0 ? el.duration : 71;
+      const dur = Number.isFinite(el.duration) && el.duration > 0 ? el.duration : 100;
       try {
         el.currentTime = Math.max(0, offsetSec) % dur;
       } catch {
