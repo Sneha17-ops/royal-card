@@ -5,12 +5,11 @@ import { shehnaiEngine } from './audio/shehnaiEngine';
 import { PetalCanvas } from './components/PetalCanvas';
 import { RoyalDoors } from './components/RoyalDoors';
 import { FloatingControls } from './components/FloatingControls';
-import { AnnouncementPage } from './pages/AnnouncementPage';
-import { DateRevealPage } from './pages/DateRevealPage';
-import { BlessingsPage } from './pages/BlessingsPage';
+import { OpeningPage } from './pages/AnnouncementPage';
+import { CouplePage } from './pages/CouplePage';
 import { NightVideoStudio } from './pages/NightVideoStudio';
 
-const AUTO_ADVANCE_MS = 10000; // unhurried slow-motion hold so auto-scratch & animations breathe!
+const AUTO_ADVANCE_MS = 9500; // calm hold on Page 1 before revealing Anjali weds Suyasha
 
 const PAGE_VARIANTS = {
   enter: (dir) => ({
@@ -25,7 +24,7 @@ const PAGE_VARIANTS = {
     scale: 1,
     filter: 'blur(0px)',
     transition: {
-      duration: 1.45,
+      duration: 1.4,
       ease: [0.22, 1, 0.36, 1],
     },
   },
@@ -35,7 +34,7 @@ const PAGE_VARIANTS = {
     scale: 0.97,
     filter: 'blur(4px)',
     transition: {
-      duration: 0.95,
+      duration: 0.9,
       ease: [0.4, 0, 0.6, 1],
     },
   }),
@@ -52,7 +51,6 @@ export default function App() {
   });
   const [[pageIndex, direction], setPageState] = useState([0, 1]);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [ganeshEnded, setGaneshEnded] = useState(false);
   const [toast, setToast] = useState(null);
   const [veilKey, setVeilKey] = useState(0);
 
@@ -64,20 +62,12 @@ export default function App() {
   const showToast = useCallback((msg) => {
     setToast(msg);
     clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = setTimeout(() => setToast(null), 2800);
+    toastTimerRef.current = setTimeout(() => setToast(null), 2600);
   }, []);
 
   useEffect(() => {
-    const unsubPlay = shehnaiEngine.subscribe((playing) => setIsPlaying(playing));
-    const unsubEnd = shehnaiEngine.subscribeEnded(() => {
-      setGaneshEnded(true);
-      showToast('Wedding film option is now ready');
-    });
-    return () => {
-      unsubPlay();
-      unsubEnd();
-    };
-  }, [showToast]);
+    return shehnaiEngine.subscribe((playing) => setIsPlaying(playing));
+  }, []);
 
   const goToPage = useCallback(
     (nextIndex) => {
@@ -93,21 +83,19 @@ export default function App() {
   const handleNext = useCallback(() => goToPage(pageIndex + 1), [goToPage, pageIndex]);
   const handlePrev = useCallback(() => goToPage(pageIndex - 1), [goToPage, pageIndex]);
 
-  // Automatic slow-motion page progression (guest never has to tap Next!)
+  // Smooth automatic advance from Page 1 (Ganesh Vandana) -> Page 2 (Anjali weds Suyasha)
   useEffect(() => {
-    if (!doorsOpen || showVideoStudio) return;
-    if (pageIndex >= CHAPTERS.length - 1) return;
+    if (!doorsOpen || showVideoStudio || pageIndex !== 0) return;
     const timer = setTimeout(() => {
-      goToPage(pageIndex + 1);
+      goToPage(1);
     }, AUTO_ADVANCE_MS);
     return () => clearTimeout(timer);
   }, [doorsOpen, showVideoStudio, pageIndex, goToPage]);
 
   const handleOpenDoors = () => {
     setDoorsOpen(true);
-    setGaneshEnded(false);
     setPageState([0, 1]);
-    shehnaiEngine.playFromStart();
+    shehnaiEngine.playFromStart(); // Vakratunda Mahakaya on Page 1
     setTimeout(() => {
       petalRef.current?.burst(window.innerWidth / 2, window.innerHeight * 0.45, 48);
     }, 850);
@@ -115,21 +103,12 @@ export default function App() {
 
   const handleReplayDoors = () => {
     setDoorsOpen(false);
-    setGaneshEnded(false);
     setPageState([0, -1]);
   };
 
   const handleToggleMusic = () => {
     const nowPlaying = shehnaiEngine.toggle();
     showToast(nowPlaying ? 'Music playing' : 'Music paused');
-  };
-
-  const handleDateCelebrate = (cx, cy) => {
-    petalRef.current?.burst(cx, cy, 52);
-  };
-
-  const handleShowerFlowers = () => {
-    petalRef.current?.flowerShower(78);
   };
 
   const handleOpenVideoStudio = () => {
@@ -192,26 +171,6 @@ export default function App() {
 
   const currentChapter = CHAPTERS[pageIndex];
 
-  const renderPage = () => {
-    switch (currentChapter.id) {
-      case 'announcement':
-        return <AnnouncementPage onNext={handleNext} />;
-      case 'date':
-        return <DateRevealPage onCelebrate={handleDateCelebrate} onToast={showToast} />;
-      case 'blessings':
-        return (
-          <BlessingsPage
-            onShowerFlowers={handleShowerFlowers}
-            onReplay={handleReplayDoors}
-            onToast={showToast}
-            onOpenVideo={ganeshEnded ? handleOpenVideoStudio : null}
-          />
-        );
-      default:
-        return <AnnouncementPage onNext={handleNext} />;
-    }
-  };
-
   return (
     <div
       className="app-viewport"
@@ -222,12 +181,11 @@ export default function App() {
       <div className="ambient-backdrop" aria-hidden="true" />
       <PetalCanvas ref={petalRef} active={doorsOpen} density={14} />
 
-      {/* Video button appears strictly AFTER Ganesh ji song ends! */}
       <FloatingControls
         isPlaying={isPlaying}
         onToggleMusic={handleToggleMusic}
         onReplay={handleReplayDoors}
-        onOpenVideo={ganeshEnded ? handleOpenVideoStudio : null}
+        onOpenVideo={doorsOpen ? handleOpenVideoStudio : null}
         showReplay={doorsOpen}
         chapterTitle={currentChapter.title}
         pageIndex={pageIndex}
@@ -237,7 +195,6 @@ export default function App() {
       <div className="folio-shell">
         <RoyalDoors isOpen={doorsOpen} onOpen={handleOpenDoors} />
 
-        {/* Slow golden light sweep on page change */}
         <motion.div
           key={`veil-${veilKey}`}
           className="page-transition-shimmer"
@@ -259,16 +216,20 @@ export default function App() {
               exit="exit"
               aria-label={currentChapter.title}
             >
-              {renderPage()}
+              {currentChapter.id === 'opening' ? (
+                <OpeningPage onNext={handleNext} />
+              ) : (
+                <CouplePage onOpenVideo={handleOpenVideoStudio} onReplay={handleReplayDoors} />
+              )}
             </motion.section>
           </AnimatePresence>
         </main>
 
-        {/* Subtle gold auto-advance hairline progress bar */}
-        {doorsOpen && pageIndex < CHAPTERS.length - 1 && (
+        {/* Subtle gold auto-advance hairline on Page 1 */}
+        {doorsOpen && pageIndex === 0 && (
           <div className="auto-progress-track" aria-hidden="true">
             <motion.div
-              key={`auto-${pageIndex}`}
+              key="auto-0"
               className="auto-progress-fill"
               initial={{ scaleX: 0 }}
               animate={{ scaleX: 1 }}
@@ -277,7 +238,7 @@ export default function App() {
           </div>
         )}
 
-        {/* Minimal floating translucent gold dots — ZERO bulky footer bar blocking content! */}
+        {/* Minimal translucent gold dots */}
         {doorsOpen && (
           <div className="minimal-page-dots" aria-label="Invitation pages">
             {CHAPTERS.map((ch, idx) => (

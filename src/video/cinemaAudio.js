@@ -4,7 +4,7 @@
  * Simultaneously feeds live speakers + MediaStreamAudioDestinationNode for MP4/WebM export.
  */
 
-export const CINEMA_DURATION = 60; // seconds
+export const CINEMA_DURATION = 70; // seconds — 7-scene royal wedding film
 export const DIN_SHAGNA_DA_URL = '/audio/din-shagna-da.mp3';
 export const DIN_SHAGNA_DA_MAIN_START = 38.0; // "Din shagna da chadheya, aao sakhiyon ni vehra sajeya..."
 

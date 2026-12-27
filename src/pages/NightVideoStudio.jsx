@@ -9,8 +9,8 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import { VW, VH, loadCinemaAssets, renderCinemaFrame } from '../video/royalCinema16x9';
-import { CinemaAudioEngine, CINEMA_DURATION } from '../video/cinemaAudio';
+import { FW, FH, FILM_DURATION, loadFilmAssets, renderFilmFrame } from '../video/royalFilm7Scenes';
+import { CinemaAudioEngine } from '../video/cinemaAudio';
 import '../styles/video-studio.css';
 
 function pickRecorderMime() {
@@ -65,7 +65,7 @@ export function NightVideoStudio({ onBack }) {
         : Promise.resolve();
 
       const [assets] = await Promise.all([
-        loadCinemaAssets(),
+        loadFilmAssets(),
         fontWarmup,
         audioRef.current.preload().catch(() => {}),
       ]);
@@ -75,7 +75,7 @@ export function NightVideoStudio({ onBack }) {
       const canvas = canvasRef.current;
       if (canvas) {
         const ctx = canvas.getContext('2d');
-        renderCinemaFrame(ctx, 0.35, assets);
+        renderFilmFrame(ctx, 0.35, assets);
         playTimeRef.current = 0;
       }
       setReady(true);
@@ -102,7 +102,7 @@ export function NightVideoStudio({ onBack }) {
     const assets = assetsRef.current;
     if (!canvas || !assets) return;
     const ctx = canvas.getContext('2d');
-    renderCinemaFrame(ctx, t, assets);
+    renderFilmFrame(ctx, t, assets);
   }, []);
 
   // Silky 60fps slow-motion playback loop
@@ -115,9 +115,9 @@ export function NightVideoStudio({ onBack }) {
       lastFrameWallRef.current = now;
       playTimeRef.current += dt;
 
-      if (playTimeRef.current >= CINEMA_DURATION) {
-        playTimeRef.current = CINEMA_DURATION;
-        drawAt(CINEMA_DURATION);
+      if (playTimeRef.current >= FILM_DURATION) {
+        playTimeRef.current = FILM_DURATION;
+        drawAt(FILM_DURATION);
         setIsPlaying(false);
         setEnded(true);
         audioRef.current?.stop();
@@ -129,7 +129,7 @@ export function NightVideoStudio({ onBack }) {
 
       drawAt(playTimeRef.current);
       if (isRecording) {
-        setRecPct(Math.round((playTimeRef.current / CINEMA_DURATION) * 100));
+        setRecPct(Math.round((playTimeRef.current / FILM_DURATION) * 100));
       }
       rafRef.current = requestAnimationFrame(tick);
     };
@@ -153,7 +153,7 @@ export function NightVideoStudio({ onBack }) {
     if (!ready || isRecording) return;
     setNotice('');
 
-    const startAt = ended || playTimeRef.current >= CINEMA_DURATION - 0.1 ? 0 : playTimeRef.current;
+    const startAt = ended || playTimeRef.current >= FILM_DURATION - 0.1 ? 0 : playTimeRef.current;
     playTimeRef.current = startAt;
     setEnded(false);
     setHasStarted(true);
@@ -234,7 +234,7 @@ export function NightVideoStudio({ onBack }) {
         setIsRecording(false);
         setRecPct(0);
         const blob = new Blob(chunksRef.current, { type: chosen.mime || 'video/webm' });
-        const filename = `Singh-Family-Royal-Wedding-27-Jan-2027.${chosen.ext}`;
+        const filename = `Anjali-weds-Suyasha-Royal-Wedding.${chosen.ext}`;
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
@@ -329,11 +329,11 @@ export function NightVideoStudio({ onBack }) {
       {/* PURE FULL-SCREEN 9:16 CINEMA STAGE — ZERO SIDE PANEL, ZERO EXTRA BUTTONS */}
       <canvas
         ref={canvasRef}
-        width={VW}
-        height={VH}
+        width={FW}
+        height={FH}
         className="pv-fullscreen-canvas"
         onClick={handleCanvasTap}
-        aria-label="Singh Family Traditional Royal Wedding Film"
+        aria-label="Anjali weds Suyasha Royal Wedding Film"
       />
 
       {!ready && (
