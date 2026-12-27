@@ -27,22 +27,38 @@
     radial-gradient(circle at 82% 80%, rgba(162, 26, 52, 0.2), transparent 46%);
 }
 
-/* Crisp 9:16 vertical portrait cinema canvas — full edge-to-edge on phone, full-height on laptop! */
+/* Auto-adaptive fullscreen canvas: 16:9 edge-to-edge on Laptop, 9:16 edge-to-edge on Phone! */
 .pv-fullscreen-canvas {
   position: relative;
   z-index: 2;
-  height: 100dvh;
-  width: auto;
-  max-width: 100vw;
-  aspect-ratio: 9 / 16;
-  object-fit: contain;
   display: block;
   cursor: pointer;
   box-shadow: 0 0 90px rgba(0, 0, 0, 0.8);
 }
 
+.pv-fullscreen-canvas.is-landscape {
+  width: 100vw;
+  height: auto;
+  max-height: 100dvh;
+  aspect-ratio: 16 / 9;
+}
+
+@media (min-aspect-ratio: 16/9) {
+  .pv-fullscreen-canvas.is-landscape {
+    width: auto;
+    height: 100dvh;
+  }
+}
+
+.pv-fullscreen-canvas.is-portrait {
+  height: 100dvh;
+  width: auto;
+  max-width: 100vw;
+  aspect-ratio: 9 / 16;
+}
+
 @media (max-aspect-ratio: 9/16) {
-  .pv-fullscreen-canvas {
+  .pv-fullscreen-canvas.is-portrait {
     width: 100vw;
     height: auto;
     max-height: 100dvh;

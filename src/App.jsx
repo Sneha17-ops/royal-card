@@ -11,7 +11,7 @@ import { QuoteInterludePage } from './pages/QuoteInterludePage';
 import { NightVideoStudio } from './pages/NightVideoStudio';
 
 const PAGE1_MS = 7500; // Ganesh Vandana -> Anjali weds Suyasha
-const QUOTE_MS = 7200; // Animated invitation quote hold -> auto-launches 7-scene film!
+const QUOTE_MS = 9500; // Silky slow-motion folded-hands quote hold -> auto-launches film!
 
 const PAGE_VARIANTS = {
   enter: (dir) => ({

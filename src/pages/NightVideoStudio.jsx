@@ -9,9 +9,14 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import { FW, FH, FILM_DURATION, loadFilmAssets, renderFilmFrame } from '../video/royalFilm7Scenes';
+import { FILM_DURATION, loadFilmAssets, renderFilmFrame } from '../video/royalFilmResponsive';
 import { CinemaAudioEngine } from '../video/cinemaAudio';
 import '../styles/video-studio.css';
+
+function getViewportCanvasSize() {
+  const isLandscape = window.innerWidth >= window.innerHeight * 1.08;
+  return isLandscape ? { w: 1920, h: 1080 } : { w: 1080, h: 1920 };
+}
 
 function pickRecorderMime() {
   const candidates = [
@@ -38,6 +43,10 @@ export function NightVideoStudio({ onBack, autoPlay = false }) {
   const lastFrameWallRef = useRef(0);
   const recorderRef = useRef(null);
   const chunksRef = useRef([]);
+
+  const [dims, setDims] = useState(getViewportCanvasSize);
+  const dimsRef = useRef(dims);
+  dimsRef.current = dims;
 
   const [ready, setReady] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -75,7 +84,8 @@ export function NightVideoStudio({ onBack, autoPlay = false }) {
       const canvas = canvasRef.current;
       if (canvas) {
         const ctx = canvas.getContext('2d');
-        renderFilmFrame(ctx, 0.35, assets);
+        const { w, h } = dimsRef.current;
+        renderFilmFrame(ctx, 0.4, assets, w, h);
         playTimeRef.current = 0;
       }
       setReady(true);
@@ -103,13 +113,29 @@ export function NightVideoStudio({ onBack, autoPlay = false }) {
     };
   }, []);
 
+  // Auto-adapt between 16:9 Laptop & 9:16 Phone on resize/rotate
+  useEffect(() => {
+    const onResize = () => {
+      if (isRecording) return;
+      const next = getViewportCanvasSize();
+      setDims((prev) => (prev.w === next.w && prev.h === next.h ? prev : next));
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [isRecording]);
+
   const drawAt = useCallback((t) => {
     const canvas = canvasRef.current;
     const assets = assetsRef.current;
     if (!canvas || !assets) return;
     const ctx = canvas.getContext('2d');
-    renderFilmFrame(ctx, t, assets);
+    const { w, h } = dimsRef.current;
+    renderFilmFrame(ctx, t, assets, w, h);
   }, []);
+
+  useEffect(() => {
+    if (ready) drawAt(playTimeRef.current);
+  }, [dims, ready, drawAt]);
 
   // Silky 60fps slow-motion playback loop
   useEffect(() => {
@@ -335,9 +361,9 @@ export function NightVideoStudio({ onBack, autoPlay = false }) {
       {/* PURE FULL-SCREEN 9:16 CINEMA STAGE — ZERO SIDE PANEL, ZERO EXTRA BUTTONS */}
       <canvas
         ref={canvasRef}
-        width={FW}
-        height={FH}
-        className="pv-fullscreen-canvas"
+        width={dims.w}
+        height={dims.h}
+        className={`pv-fullscreen-canvas ${dims.w > dims.h ? 'is-landscape' : 'is-portrait'}`}
         onClick={handleCanvasTap}
         aria-label="Anjali weds Suyasha Royal Wedding Film"
       />
