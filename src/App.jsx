@@ -5,11 +5,17 @@ import { shehnaiEngine } from './audio/shehnaiEngine';
 import { PetalCanvas } from './components/PetalCanvas';
 import { RoyalDoors } from './components/RoyalDoors';
 import { FloatingControls } from './components/FloatingControls';
+import { WelcomeInvitePage } from './pages/WelcomeInvitePage';
 import { OpeningPage } from './pages/AnnouncementPage';
 import { CouplePage } from './pages/CouplePage';
 import { NightVideoStudio } from './pages/NightVideoStudio';
 
-const PAGE1_MS = 7500; // Ganesh Vandana -> Anjali weds Suyasha
+// Ganesh song (vakratunda-mahakaya.mp3) is ~20s:
+// Page 1 (Singh Family Invite): 6.5s -> Page 2 (Ganesh Vandana): 6.0s -> Page 3 (Couple): ~7.5s -> film auto-launches!
+const AUTO_ADVANCE_MS = {
+  0: 6500,
+  1: 6000,
+};
 
 const PAGE_VARIANTS = {
   enter: (dir) => ({
@@ -93,10 +99,12 @@ export default function App() {
   const handleNext = useCallback(() => goToPage(pageIndex + 1), [goToPage, pageIndex]);
   const handlePrev = useCallback(() => goToPage(pageIndex - 1), [goToPage, pageIndex]);
 
-  // Page 1 auto-advances to Page 2 while Ganesh ji song keeps playing in full!
+  // Page 1 & Page 2 auto-advance smoothly while Ganesh ji song keeps playing in full!
   useEffect(() => {
-    if (!doorsOpen || showVideoStudio || pageIndex !== 0) return;
-    const timer = setTimeout(() => goToPage(1), PAGE1_MS);
+    if (!doorsOpen || showVideoStudio) return;
+    const delayMs = AUTO_ADVANCE_MS[pageIndex];
+    if (!delayMs) return;
+    const timer = setTimeout(() => goToPage(pageIndex + 1), delayMs);
     return () => clearTimeout(timer);
   }, [doorsOpen, showVideoStudio, pageIndex, goToPage]);
 
@@ -233,7 +241,9 @@ export default function App() {
               exit="exit"
               aria-label={currentChapter.title}
             >
-              {currentChapter.id === 'opening' ? (
+              {currentChapter.id === 'invite' ? (
+                <WelcomeInvitePage onNext={handleNext} />
+              ) : currentChapter.id === 'opening' ? (
                 <OpeningPage onNext={handleNext} />
               ) : (
                 <CouplePage onOpenVideo={handleOpenVideoStudio} onReplay={handleReplayDoors} />
@@ -242,15 +252,15 @@ export default function App() {
           </AnimatePresence>
         </main>
 
-        {/* Subtle gold hairline progress bar on Page 1 */}
-        {doorsOpen && pageIndex === 0 && (
+        {/* Subtle gold hairline progress bar on auto-advancing pages */}
+        {doorsOpen && AUTO_ADVANCE_MS[pageIndex] && (
           <div className="auto-progress-track" aria-hidden="true">
             <motion.div
-              key="auto-0"
+              key={`auto-${pageIndex}`}
               className="auto-progress-fill"
               initial={{ scaleX: 0 }}
               animate={{ scaleX: 1 }}
-              transition={{ duration: PAGE1_MS / 1000, ease: 'linear' }}
+              transition={{ duration: AUTO_ADVANCE_MS[pageIndex] / 1000, ease: 'linear' }}
             />
           </div>
         )}

@@ -2177,3 +2177,165 @@ html, body, #root {
 
 .rfc-left { left: -4px; }
 .rfc-right { right: -4px; }
+
+/* ==========================================================================
+   V10: PAGE 1 — ROYAL WELCOME ANNOUNCEMENT ("SINGH FAMILY INVITES YOU")
+   ========================================================================== */
+.page-welcome-invite {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 38%, rgba(130, 22, 46, 0.58), transparent 64%),
+    linear-gradient(165deg, #21040d 0%, #460a1b 52%, #19030a 100%);
+  color: #fff6e6;
+}
+
+.welcome-inner {
+  position: relative;
+  z-index: 3;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: max(62px, env(safe-area-inset-top) + 50px) 22px max(50px, env(safe-area-inset-bottom) + 40px);
+  gap: 8px;
+}
+
+.welcome-mantra {
+  font-family: var(--font-deva);
+  font-size: clamp(1.12rem, 3.2vw, 1.44rem);
+  color: #f9e2a4;
+  letter-spacing: 0.04em;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.72);
+}
+
+.welcome-crest-box {
+  position: relative;
+  width: min(100%, 440px);
+  padding: clamp(24px, 4.4vh, 36px) clamp(18px, 4vw, 32px);
+  margin: 6px 0;
+  border-radius: 18px;
+  border: 1px solid rgba(246, 214, 134, 0.42);
+  background:
+    radial-gradient(circle at 50% 50%, rgba(110, 18, 40, 0.44), rgba(28, 4, 12, 0.62));
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.46),
+    inset 0 0 0 5px rgba(246, 214, 134, 0.06);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  overflow: visible;
+}
+
+.welcome-corner {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-color: rgba(246, 216, 132, 0.85);
+  border-style: solid;
+  pointer-events: none;
+}
+
+.wc-tl { top: 8px; left: 8px; border-width: 2px 0 0 2px; border-top-left-radius: 6px; }
+.wc-tr { top: 8px; right: 8px; border-width: 2px 2px 0 0; border-top-right-radius: 6px; }
+.wc-bl { bottom: 8px; left: 8px; border-width: 0 0 2px 2px; border-bottom-left-radius: 6px; }
+.wc-br { bottom: 8px; right: 8px; border-width: 0 2px 2px 0; border-bottom-right-radius: 6px; }
+
+.welcome-family-name {
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 5.2vw, 2.35rem);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1.15;
+  padding-inline: 12px;
+  background: linear-gradient(120deg, #dfab48, #fff5ce, #cf9128);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.52));
+  overflow: visible;
+}
+
+.welcome-invites-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 2px;
+  width: 100%;
+}
+
+.welcome-hairline {
+  height: 1px;
+  width: clamp(28px, 10vw, 58px);
+  background: linear-gradient(to right, transparent, rgba(246, 214, 134, 0.72));
+}
+
+.welcome-hairline-right {
+  background: linear-gradient(to left, transparent, rgba(246, 214, 134, 0.72));
+}
+
+.welcome-invites-sub {
+  font-family: var(--font-serif-caps);
+  font-size: clamp(0.76rem, 2.5vw, 0.96rem);
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: #f9e2a4;
+  white-space: nowrap;
+}
+
+.welcome-to-line {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: clamp(0.96rem, 2.6vw, 1.12rem);
+  color: rgba(255, 240, 212, 0.86);
+  margin-top: 10px;
+}
+
+.welcome-awaited-line {
+  font-family: var(--font-serif-caps);
+  font-size: clamp(0.86rem, 2.8vw, 1.12rem);
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #fff2cc;
+  margin-top: 2px;
+}
+
+.welcome-wedding-script {
+  display: inline-block;
+  font-family: var(--font-script);
+  font-size: clamp(3.15rem, 11vw, 4.4rem);
+  line-height: 1.04;
+  padding: 2px 24px 6px;
+  background: linear-gradient(125deg, #e0ac48 0%, #fff7d6 48%, #c98b24 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.58));
+  overflow: visible;
+}
+
+.welcome-of-family {
+  font-family: var(--font-serif-caps);
+  font-size: clamp(0.9rem, 2.9vw, 1.16rem);
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #f6dc96;
+}
+
+.welcome-date-meta {
+  font-family: var(--font-serif-caps);
+  font-size: clamp(0.68rem, 2vw, 0.78rem);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(246, 220, 150, 0.88);
+  margin-top: 6px;
+}

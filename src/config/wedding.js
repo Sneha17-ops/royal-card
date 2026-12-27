@@ -59,6 +59,7 @@ export const WEDDING_CONFIG = {
 };
 
 export const CHAPTERS = [
+  { id: 'invite', label: 'Invite', title: 'Singh Family Invites You' },
   { id: 'opening', label: 'Blessings', title: 'Ganesh Vandana' },
   { id: 'couple', label: 'Couple', title: 'Anjali weds Suyasha' },
 ];
