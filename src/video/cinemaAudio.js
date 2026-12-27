@@ -1,12 +1,11 @@
 /**
- * Rock-Solid Video Audio Engine using a real HTMLAudioElement for instant playback
- * synced cleanly to "Din Shagna Da" main chorus lines (~38s mark)!
+ * Rock-Solid Video Audio Engine using the user's trimmed Aaj Sajeya WAV file
+ * (21s–92s cut -> plays cleanly from 0.0s with zero offset!).
  * Simultaneously feeds live speakers + MediaStreamAudioDestinationNode for MP4/WebM export.
  */
 
 export const CINEMA_DURATION = 98; // seconds — calm, smooth 7-scene royal wedding film
-export const DIN_SHAGNA_DA_URL = '/audio/din-shagna-da.mp3';
-export const DIN_SHAGNA_DA_MAIN_START = 38.0; // "Din shagna da chadheya, aao sakhiyon ni vehra sajeya..."
+export const FILM_AUDIO_URL = '/audio/aaj-sajeya-film.wav';
 
 export class CinemaAudioEngine {
   constructor() {
@@ -22,7 +21,7 @@ export class CinemaAudioEngine {
 
   _ensureElement() {
     if (this.audioEl) return this.audioEl;
-    const el = new Audio(DIN_SHAGNA_DA_URL);
+    const el = new Audio(FILM_AUDIO_URL);
     el.preload = 'auto';
     el.loop = true;
     el.crossOrigin = 'anonymous';
@@ -51,7 +50,7 @@ export class CinemaAudioEngine {
         this.mediaSrc = this.ctx.createMediaElementSource(el);
         this.mediaSrc.connect(this.masterGain);
       } catch {
-        // Fallback if element already connected
+        // already connected
       }
     }
     if (this.ctx.state === 'suspended') {
@@ -90,21 +89,18 @@ export class CinemaAudioEngine {
 
   stop() {
     this.isPlaying = false;
-    if (this.audioEl) {
-      this.audioEl.pause();
-    }
+    if (this.audioEl) this.audioEl.pause();
   }
 
-  /** Call SYNCHRONOUSLY inside click handler so browser autoplay never blocks audio! */
+  /** Plays synchronously inside click/end handler right from 0.0s of the trimmed WAV! */
   playFrom(offsetSec = 0) {
     const el = this._ensureElement();
     this._ensureGraph();
 
     const seekAndStart = () => {
-      const dur = Number.isFinite(el.duration) && el.duration > 0 ? el.duration : 180;
-      const target = (DIN_SHAGNA_DA_MAIN_START + Math.max(0, offsetSec)) % dur;
+      const dur = Number.isFinite(el.duration) && el.duration > 0 ? el.duration : 71;
       try {
-        el.currentTime = target;
+        el.currentTime = Math.max(0, offsetSec) % dur;
       } catch {
         // ignore seek edge cases
       }
@@ -113,7 +109,7 @@ export class CinemaAudioEngine {
         const now = this.ctx.currentTime;
         this.masterGain.gain.cancelScheduledValues(now);
         this.masterGain.gain.setValueAtTime(0.05, now);
-        this.masterGain.gain.linearRampToValueAtTime(0.96, now + 1.4);
+        this.masterGain.gain.linearRampToValueAtTime(0.96, now + 1.5);
 
         const remain = Math.max(0.5, CINEMA_DURATION - offsetSec);
         if (remain > 4) {

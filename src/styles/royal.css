@@ -2079,3 +2079,101 @@ html, body, #root {
   font-size: 0.72em;
   vertical-align: middle;
 }
+
+/* ==========================================================================
+   V9: UNIQUE ROYAL FILM CREST BUTTON (Replaces plain flat yellow button)
+   ========================================================================== */
+.royal-film-crest-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 26px 10px 12px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(246, 214, 134, 0.85);
+  background: linear-gradient(145deg, rgba(96, 16, 36, 0.92), rgba(40, 6, 16, 0.96));
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, 0.52),
+    inset 0 0 0 3px rgba(246, 214, 134, 0.14),
+    0 0 26px rgba(242, 198, 102, 0.2);
+  color: #fff4d2;
+  cursor: pointer;
+  overflow: visible;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.royal-film-crest-btn:hover {
+  border-color: #fff0be;
+  box-shadow:
+    0 14px 34px rgba(0, 0, 0, 0.6),
+    inset 0 0 0 3px rgba(255, 232, 162, 0.22),
+    0 0 32px rgba(246, 206, 112, 0.36);
+}
+
+.rfc-play-medallion {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #fff0be 0%, #e5b44c 55%, #b88122 100%);
+  color: #2b0812;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  flex-shrink: 0;
+}
+
+.rfc-pulse-ring {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 232, 162, 0.72);
+  animation: rfcPulse 2.8s ease-out infinite;
+}
+
+@keyframes rfcPulse {
+  0% { transform: scale(1); opacity: 0.85; }
+  100% { transform: scale(1.48); opacity: 0; }
+}
+
+.rfc-text-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  line-height: 1.15;
+}
+
+.rfc-eyebrow {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
+  color: rgba(255, 232, 178, 0.82);
+}
+
+.rfc-title {
+  font-family: var(--font-serif-caps);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  background: linear-gradient(120deg, #fff4d2, #f1c35f, #fff5d4);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.rfc-diamond {
+  position: absolute;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  background: #f6d884;
+  transform: translateY(-50%) rotate(45deg);
+  box-shadow: 0 0 8px rgba(246, 216, 132, 0.8);
+}
+
+.rfc-left { left: -4px; }
+.rfc-right { right: -4px; }

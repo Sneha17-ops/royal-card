@@ -7,11 +7,9 @@ import { RoyalDoors } from './components/RoyalDoors';
 import { FloatingControls } from './components/FloatingControls';
 import { OpeningPage } from './pages/AnnouncementPage';
 import { CouplePage } from './pages/CouplePage';
-import { QuoteInterludePage } from './pages/QuoteInterludePage';
 import { NightVideoStudio } from './pages/NightVideoStudio';
 
 const PAGE1_MS = 7500; // Ganesh Vandana -> Anjali weds Suyasha
-const QUOTE_MS = 9500; // Silky slow-motion folded-hands quote hold -> auto-launches film!
 
 const PAGE_VARIANTS = {
   enter: (dir) => ({
@@ -52,7 +50,6 @@ export default function App() {
     }
   });
   const [autoPlayVideo, setAutoPlayVideo] = useState(false);
-  const [showQuote, setShowQuote] = useState(false);
   const [[pageIndex, direction], setPageState] = useState([0, 1]);
   const [isPlaying, setIsPlaying] = useState(false);
   const [toast, setToast] = useState(null);
@@ -72,8 +69,9 @@ export default function App() {
   useEffect(() => {
     const unsubPlay = shehnaiEngine.subscribe((playing) => setIsPlaying(playing));
     const unsubEnd = shehnaiEngine.subscribeEnded(() => {
-      // Wait for Ganesh ji song to FINISH completely, then show animated quote -> launch video!
-      setShowQuote(true);
+      // As soon as Ganesh ji song completes, launch the Royal Wedding Film DIRECTLY!
+      setAutoPlayVideo(true);
+      setShowVideoStudio(true);
     });
     return () => {
       unsubPlay();
@@ -97,27 +95,15 @@ export default function App() {
 
   // Page 1 auto-advances to Page 2 while Ganesh ji song keeps playing in full!
   useEffect(() => {
-    if (!doorsOpen || showVideoStudio || showQuote || pageIndex !== 0) return;
+    if (!doorsOpen || showVideoStudio || pageIndex !== 0) return;
     const timer = setTimeout(() => goToPage(1), PAGE1_MS);
     return () => clearTimeout(timer);
-  }, [doorsOpen, showVideoStudio, showQuote, pageIndex, goToPage]);
-
-  // After animated invitation quote plays for 7.2s, auto-launch the 7-scene Wedding Film!
-  useEffect(() => {
-    if (!showQuote || showVideoStudio) return;
-    const timer = setTimeout(() => {
-      setShowQuote(false);
-      setAutoPlayVideo(true);
-      setShowVideoStudio(true);
-    }, QUOTE_MS);
-    return () => clearTimeout(timer);
-  }, [showQuote, showVideoStudio]);
+  }, [doorsOpen, showVideoStudio, pageIndex, goToPage]);
 
   const handleOpenDoors = () => {
     setDoorsOpen(true);
-    setShowQuote(false);
     setPageState([0, 1]);
-    shehnaiEngine.playFromStart(); // Vakratunda Mahakaya plays in FULL before quote & video!
+    shehnaiEngine.playFromStart(); // Vakratunda Mahakaya plays in FULL -> launches film directly!
     setTimeout(() => {
       petalRef.current?.burst(window.innerWidth / 2, window.innerHeight * 0.45, 48);
     }, 850);
@@ -125,15 +111,7 @@ export default function App() {
 
   const handleReplayDoors = () => {
     setDoorsOpen(false);
-    setShowQuote(false);
     setPageState([0, -1]);
-  };
-
-  const handleStartVideoNow = () => {
-    shehnaiEngine.pause();
-    setShowQuote(false);
-    setAutoPlayVideo(true);
-    setShowVideoStudio(true);
   };
 
   const handleToggleMusic = () => {
@@ -245,55 +223,40 @@ export default function App() {
 
         <main className="folio-stage" aria-live="polite">
           <AnimatePresence mode="wait" custom={direction}>
-            {showQuote ? (
-              <motion.section
-                key="quote-interlude"
-                className="page-motion-wrap"
-                custom={1}
-                variants={PAGE_VARIANTS}
-                initial="enter"
-                animate="center"
-                exit="exit"
-                aria-label="Royal Invitation Quote"
-              >
-                <QuoteInterludePage onSkipToVideo={handleStartVideoNow} />
-              </motion.section>
-            ) : (
-              <motion.section
-                key={currentChapter.id}
-                className="page-motion-wrap"
-                custom={direction}
-                variants={PAGE_VARIANTS}
-                initial="enter"
-                animate="center"
-                exit="exit"
-                aria-label={currentChapter.title}
-              >
-                {currentChapter.id === 'opening' ? (
-                  <OpeningPage onNext={handleNext} />
-                ) : (
-                  <CouplePage onOpenVideo={handleOpenVideoStudio} onReplay={handleReplayDoors} />
-                )}
-              </motion.section>
-            )}
+            <motion.section
+              key={currentChapter.id}
+              className="page-motion-wrap"
+              custom={direction}
+              variants={PAGE_VARIANTS}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              aria-label={currentChapter.title}
+            >
+              {currentChapter.id === 'opening' ? (
+                <OpeningPage onNext={handleNext} />
+              ) : (
+                <CouplePage onOpenVideo={handleOpenVideoStudio} onReplay={handleReplayDoors} />
+              )}
+            </motion.section>
           </AnimatePresence>
         </main>
 
-        {/* Subtle gold hairline progress bar on Page 1 and during Animated Quote Interlude */}
-        {doorsOpen && (pageIndex === 0 || showQuote) && (
+        {/* Subtle gold hairline progress bar on Page 1 */}
+        {doorsOpen && pageIndex === 0 && (
           <div className="auto-progress-track" aria-hidden="true">
             <motion.div
-              key={showQuote ? 'auto-quote' : 'auto-0'}
+              key="auto-0"
               className="auto-progress-fill"
               initial={{ scaleX: 0 }}
               animate={{ scaleX: 1 }}
-              transition={{ duration: (showQuote ? QUOTE_MS : PAGE1_MS) / 1000, ease: 'linear' }}
+              transition={{ duration: PAGE1_MS / 1000, ease: 'linear' }}
             />
           </div>
         )}
 
         {/* Minimal translucent gold dots */}
-        {doorsOpen && !showQuote && (
+        {doorsOpen && (
           <div className="minimal-page-dots" aria-label="Invitation pages">
             {CHAPTERS.map((ch, idx) => (
               <button

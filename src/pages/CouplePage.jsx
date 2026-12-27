@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Film, RotateCcw } from 'lucide-react';
+import { Play, RotateCcw } from 'lucide-react';
 import { WEDDING_CONFIG } from '../config/wedding';
 import { DiyaLamp, LotusDivider, RotatingMandala } from '../components/RoyalOrnaments';
 
@@ -131,22 +131,31 @@ export function CouplePage({ onOpenVideo, onReplay }) {
           {WEDDING_CONFIG.day} {WEDDING_CONFIG.monthYear} &bull; {WEDDING_CONFIG.weddingVenue}
         </motion.p>
 
-        {/* Direct CTA into the 7-Scene Downloadable Royal Wedding Video */}
+        {/* Unique Royal Velvet-and-Gold Medallion Trigger (no plain blocky yellow button!) */}
         <motion.div
           className="couple-cta-group"
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1.0, delay: 1.1 }}
+          transition={{ duration: 1.15, delay: 1.1 }}
         >
           <motion.button
             type="button"
-            className="royal-btn royal-btn-gold-shimmer couple-video-btn"
+            className="royal-film-crest-btn"
             onClick={onOpenVideo}
             whileHover={{ scale: 1.04 }}
             whileTap={{ scale: 0.96 }}
+            aria-label="Begin Our Royal Wedding Film"
           >
-            <Film size={17} />
-            <span>Watch &amp; Download Wedding Video</span>
+            <span className="rfc-diamond rfc-left" aria-hidden="true" />
+            <span className="rfc-play-medallion" aria-hidden="true">
+              <span className="rfc-pulse-ring" />
+              <Play size={14} fill="currentColor" style={{ marginLeft: 2 }} />
+            </span>
+            <span className="rfc-text-stack">
+              <span className="rfc-eyebrow">Tap to Experience</span>
+              <span className="rfc-title">Begin Our Royal Film</span>
+            </span>
+            <span className="rfc-diamond rfc-right" aria-hidden="true" />
           </motion.button>
 
           <button type="button" className="finale-replay-link" onClick={onReplay}>
