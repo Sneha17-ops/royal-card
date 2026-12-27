@@ -122,15 +122,6 @@ export function CouplePage({ onOpenVideo, onReplay }) {
           <span className="couple-script-name">{WEDDING_CONFIG.groomName}</span>
         </motion.div>
 
-        <motion.p
-          className="couple-date-line"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 1.0, delay: 0.95 }}
-        >
-          {WEDDING_CONFIG.day} {WEDDING_CONFIG.monthYear} &bull; {WEDDING_CONFIG.weddingVenue}
-        </motion.p>
-
         {/* Unique Royal Velvet-and-Gold Medallion Trigger (no plain blocky yellow button!) */}
         <motion.div
           className="couple-cta-group"
