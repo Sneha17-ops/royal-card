@@ -9,7 +9,8 @@ import { OpeningPage } from './pages/AnnouncementPage';
 import { CouplePage } from './pages/CouplePage';
 import { NightVideoStudio } from './pages/NightVideoStudio';
 
-const AUTO_ADVANCE_MS = 7500; // smooth automatic move from Page 1 -> Page 2 (Anjali weds Suyasha)
+const PAGE1_MS = 7500; // Ganesh Vandana -> Anjali weds Suyasha
+const PAGE2_MS = 6800; // Couple photo admiration -> automatically starts 7-scene Wedding Film!
 
 const PAGE_VARIANTS = {
   enter: (dir) => ({
@@ -49,6 +50,7 @@ export default function App() {
       return false;
     }
   });
+  const [autoPlayVideo, setAutoPlayVideo] = useState(false);
   const [[pageIndex, direction], setPageState] = useState([0, 1]);
   const [isPlaying, setIsPlaying] = useState(false);
   const [toast, setToast] = useState(null);
@@ -83,13 +85,21 @@ export default function App() {
   const handleNext = useCallback(() => goToPage(pageIndex + 1), [goToPage, pageIndex]);
   const handlePrev = useCallback(() => goToPage(pageIndex - 1), [goToPage, pageIndex]);
 
-  // Smooth automatic advance from Page 1 (Ganesh Vandana) -> Page 2 (Anjali weds Suyasha)
+  // Seamless end-to-end auto-journey: Page 1 -> Page 2 -> Auto-starts 7-Scene Royal Wedding Film!
   useEffect(() => {
-    if (!doorsOpen || showVideoStudio || pageIndex !== 0) return;
-    const timer = setTimeout(() => {
-      goToPage(1);
-    }, AUTO_ADVANCE_MS);
-    return () => clearTimeout(timer);
+    if (!doorsOpen || showVideoStudio) return;
+    if (pageIndex === 0) {
+      const timer = setTimeout(() => goToPage(1), PAGE1_MS);
+      return () => clearTimeout(timer);
+    }
+    if (pageIndex === 1) {
+      const timer = setTimeout(() => {
+        shehnaiEngine.pause();
+        setAutoPlayVideo(true);
+        setShowVideoStudio(true);
+      }, PAGE2_MS);
+      return () => clearTimeout(timer);
+    }
   }, [doorsOpen, showVideoStudio, pageIndex, goToPage]);
 
   const handleOpenDoors = () => {
@@ -113,6 +123,7 @@ export default function App() {
 
   const handleOpenVideoStudio = () => {
     shehnaiEngine.pause();
+    setAutoPlayVideo(true);
     setShowVideoStudio(true);
   };
 
@@ -166,7 +177,15 @@ export default function App() {
   };
 
   if (showVideoStudio) {
-    return <NightVideoStudio onBack={() => setShowVideoStudio(false)} />;
+    return (
+      <NightVideoStudio
+        autoPlay={autoPlayVideo}
+        onBack={() => {
+          setAutoPlayVideo(false);
+          setShowVideoStudio(false);
+        }}
+      />
+    );
   }
 
   const currentChapter = CHAPTERS[pageIndex];
@@ -225,15 +244,15 @@ export default function App() {
           </AnimatePresence>
         </main>
 
-        {/* Subtle gold auto-advance hairline on Page 1 */}
-        {doorsOpen && pageIndex === 0 && (
+        {/* Subtle gold auto-advance hairline on BOTH Page 1 and Page 2 */}
+        {doorsOpen && (
           <div className="auto-progress-track" aria-hidden="true">
             <motion.div
-              key="auto-0"
+              key={`auto-${pageIndex}`}
               className="auto-progress-fill"
               initial={{ scaleX: 0 }}
               animate={{ scaleX: 1 }}
-              transition={{ duration: AUTO_ADVANCE_MS / 1000, ease: 'linear' }}
+              transition={{ duration: (pageIndex === 0 ? PAGE1_MS : PAGE2_MS) / 1000, ease: 'linear' }}
             />
           </div>
         )}

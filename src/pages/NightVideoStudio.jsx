@@ -28,7 +28,7 @@ function pickRecorderMime() {
   return { mime: '', ext: 'webm' };
 }
 
-export function NightVideoStudio({ onBack }) {
+export function NightVideoStudio({ onBack, autoPlay = false }) {
   const shellRef = useRef(null);
   const canvasRef = useRef(null);
   const assetsRef = useRef(null);
@@ -79,6 +79,12 @@ export function NightVideoStudio({ onBack }) {
         playTimeRef.current = 0;
       }
       setReady(true);
+      if (autoPlay) {
+        setHasStarted(true);
+        setEnded(false);
+        setIsPlaying(true);
+        audioRef.current?.playFrom(0);
+      }
     }
 
     boot();

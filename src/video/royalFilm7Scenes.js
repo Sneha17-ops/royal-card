@@ -704,11 +704,182 @@ function renderScene7(ctx, t, assets) {
   }
 }
 
+/** Golden stardust sparkle burst peaking mid-transition for cinematic richness */
+function drawTransitionSparks(ctx, t, progress) {
+  const peak = Math.sin(progress * Math.PI);
+  if (peak <= 0.02) return;
+  ctx.save();
+  ctx.globalCompositeOperation = 'screen';
+  const count = 26;
+  for (let i = 0; i < count; i++) {
+    const ang = (i / count) * Math.PI * 2 + progress * 0.9;
+    const dist = (120 + (i % 5) * 95) * easeOutCubic(progress);
+    const sx = W * 0.5 + Math.cos(ang) * dist;
+    const sy = H * 0.5 + Math.sin(ang) * dist * 1.18;
+    const r = (2.5 + (i % 3) * 2.2) * peak;
+    ctx.globalAlpha = peak * (0.65 + 0.35 * Math.sin(t * 14 + i));
+    ctx.fillStyle = i % 2 === 0 ? '#FFF4C8' : '#F2C15A';
+    ctx.beginPath();
+    ctx.arc(sx, sy, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+/** 6 Distinct Royal Cinema Slide Transitions — each scene change feels handcrafted! */
+function renderSlideTransition(ctx, prevFn, currFn, time, assets, idx, rawP) {
+  const e = easeInOutCubic(rawP);
+  const peak = Math.sin(rawP * Math.PI);
+
+  if (idx === 1) {
+    // 1→2: Expanding Golden Mandala Circular Iris revealing Lord Ganesha
+    prevFn(ctx, time, assets);
+    const maxR = Math.hypot(W * 0.5, H * 0.5) * 1.08;
+    const r = maxR * e;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(W * 0.5, H * 0.5, Math.max(1, r), 0, Math.PI * 2);
+    ctx.clip();
+    currFn(ctx, time, assets);
+    ctx.restore();
+    // Glowing antique-gold expanding iris ring
+    ctx.save();
+    ctx.strokeStyle = `rgba(255, 232, 162, ${(0.88 * peak).toFixed(3)})`;
+    ctx.lineWidth = 8 + 14 * peak;
+    ctx.shadowColor = '#FFD97D';
+    ctx.shadowBlur = 28;
+    ctx.beginPath();
+    ctx.arc(W * 0.5, H * 0.5, Math.max(1, r), 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+    drawTransitionSparks(ctx, time, rawP);
+  } else if (idx === 2) {
+    // 2→3: Symmetrical Parting Vertical Curtain Wipe revealing Anjali & Suyasha
+    prevFn(ctx, time, assets);
+    const halfW = W * 0.5 * e;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(W * 0.5 - halfW, 0, halfW * 2, H);
+    ctx.clip();
+    const sc = 1.06 - 0.06 * e;
+    ctx.translate(W * 0.5, H * 0.5);
+    ctx.scale(sc, sc);
+    ctx.translate(-W * 0.5, -H * 0.5);
+    currFn(ctx, time, assets);
+    ctx.restore();
+    // Gleaming vertical gold curtain trim lines
+    ctx.save();
+    ctx.fillStyle = `rgba(255, 236, 174, ${(0.9 * peak).toFixed(3)})`;
+    ctx.shadowColor = '#FFD97D';
+    ctx.shadowBlur = 24;
+    ctx.fillRect(W * 0.5 - halfW - 4, 0, 8, H);
+    ctx.fillRect(W * 0.5 + halfW - 4, 0, 8, H);
+    ctx.restore();
+    drawTransitionSparks(ctx, time, rawP);
+  } else if (idx === 3) {
+    // 3→4: Diagonal Champagne-Gold Shutter Sweep into Parents' Names
+    prevFn(ctx, time, assets);
+    const offset = -H + (H * 2.2) * e;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(W, 0);
+    ctx.lineTo(W, offset + 280);
+    ctx.lineTo(0, offset - 280);
+    ctx.closePath();
+    ctx.clip();
+    currFn(ctx, time, assets);
+    ctx.restore();
+    ctx.save();
+    ctx.strokeStyle = `rgba(255, 238, 182, ${(0.92 * peak).toFixed(3)})`;
+    ctx.lineWidth = 10;
+    ctx.shadowColor = '#FFE18B';
+    ctx.shadowBlur = 32;
+    ctx.beginPath();
+    ctx.moveTo(0, offset - 280);
+    ctx.lineTo(W, offset + 280);
+    ctx.stroke();
+    ctx.restore();
+    drawTransitionSparks(ctx, time, rawP);
+  } else if (idx === 4) {
+    // 4→5: Royal Vertical Silk Scroll Unroll unveiling Pre-Wedding Festivities
+    prevFn(ctx, time, assets);
+    const curY = H * e;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, W, curY);
+    ctx.clip();
+    currFn(ctx, time, assets);
+    ctx.restore();
+    // Ornate golden scroll bar gliding down
+    ctx.save();
+    const bg = ctx.createLinearGradient(0, curY - 12, 0, curY + 12);
+    bg.addColorStop(0, '#9E6E1C');
+    bg.addColorStop(0.5, '#FFF2C2');
+    bg.addColorStop(1, '#9E6E1C');
+    ctx.globalAlpha = clamp(peak * 1.35);
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, curY - 7, W, 14);
+    ctx.restore();
+    drawTransitionSparks(ctx, time, rawP);
+  } else if (idx === 5) {
+    // 5→6: Starburst Radial Zoom Reveal into Wedding Day 27 Jan 2027
+    ctx.save();
+    ctx.globalAlpha = 1 - e * 0.7;
+    const outS = 1 + e * 0.14;
+    ctx.translate(W * 0.5, H * 0.5);
+    ctx.scale(outS, outS);
+    ctx.translate(-W * 0.5, -H * 0.5);
+    prevFn(ctx, time, assets);
+    ctx.restore();
+
+    ctx.save();
+    ctx.globalAlpha = e;
+    const inS = 0.88 + 0.12 * e;
+    ctx.translate(W * 0.5, H * 0.5);
+    ctx.scale(inS, inS);
+    ctx.translate(-W * 0.5, -H * 0.5);
+    currFn(ctx, time, assets);
+    ctx.restore();
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    const flash = ctx.createRadialGradient(W * 0.5, H * 0.5, 10, W * 0.5, H * 0.5, 920);
+    flash.addColorStop(0, `rgba(255, 244, 198, ${(peak * 0.55).toFixed(3)})`);
+    flash.addColorStop(0.5, `rgba(244, 190, 76, ${(peak * 0.22).toFixed(3)})`);
+    flash.addColorStop(1, 'rgba(244, 190, 76, 0)');
+    ctx.fillStyle = flash;
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+    drawTransitionSparks(ctx, time, rawP);
+  } else {
+    // 6→7: Bottom-to-Top Golden Mist Rise into With Folded Hands Finale
+    prevFn(ctx, time, assets);
+    const riseTop = H * (1 - e);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, riseTop, W, H - riseTop);
+    ctx.clip();
+    currFn(ctx, time, assets);
+    ctx.restore();
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    const mist = ctx.createLinearGradient(0, riseTop - 110, 0, riseTop + 110);
+    mist.addColorStop(0, 'rgba(255, 224, 146, 0)');
+    mist.addColorStop(0.5, `rgba(255, 232, 162, ${(peak * 0.65).toFixed(3)})`);
+    mist.addColorStop(1, 'rgba(255, 224, 146, 0)');
+    ctx.fillStyle = mist;
+    ctx.fillRect(0, riseTop - 110, W, 220);
+    ctx.restore();
+    drawTransitionSparks(ctx, time, rawP);
+  }
+}
+
 export function renderFilmFrame(ctx, t, assets) {
   const time = clamp(t, 0, FILM_DURATION);
   ctx.clearRect(0, 0, W, H);
 
-  const fadeDur = 1.3;
+  const fadeDur = 1.65;
   const scenes = [
     { start: 0, end: 10, fn: renderScene1 },
     { start: 10, end: 20, fn: renderScene2 },
@@ -725,34 +896,7 @@ export function renderFilmFrame(ctx, t, assets) {
   const inFade = idx > 0 ? clamp((time - current.start) / fadeDur) : 1;
 
   if (inFade < 1 && idx > 0) {
-    const e = easeInOutCubic(inFade);
-    scenes[idx - 1].fn(ctx, time, assets);
-
-    // Unique Royal Curtain-Scale-Settle transition between every scene!
-    ctx.save();
-    ctx.globalAlpha = e;
-    const arriveScale = 1.045 - 0.045 * e;
-    ctx.translate(W * 0.5, H * 0.5);
-    ctx.scale(arriveScale, arriveScale);
-    ctx.translate(-W * 0.5, -H * 0.5);
-    current.fn(ctx, time, assets);
-    ctx.restore();
-
-    // Symmetrical golden parting light bloom + champagne shimmer seam
-    const peak = Math.sin(inFade * Math.PI);
-    const spread = W * 0.5 * e;
-    ctx.save();
-    ctx.globalCompositeOperation = 'screen';
-    const aura = ctx.createRadialGradient(W * 0.5, H * 0.5, 20, W * 0.5, H * 0.5, 760);
-    aura.addColorStop(0, `rgba(255, 232, 168, ${(peak * 0.24).toFixed(3)})`);
-    aura.addColorStop(1, 'rgba(255, 190, 82, 0)');
-    ctx.fillStyle = aura;
-    ctx.fillRect(0, 0, W, H);
-
-    ctx.fillStyle = `rgba(255, 238, 186, ${(peak * 0.45).toFixed(3)})`;
-    ctx.fillRect(W * 0.5 - spread - 3, 0, 6, H);
-    ctx.fillRect(W * 0.5 + spread - 3, 0, 6, H);
-    ctx.restore();
+    renderSlideTransition(ctx, scenes[idx - 1].fn, current.fn, time, assets, idx, inFade);
   } else {
     current.fn(ctx, time, assets);
   }
