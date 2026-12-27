@@ -7,8 +7,8 @@
  *  - Total duration: 100.0 seconds (7 scenes × ~14.29s) — exact match to trimmed Aaj Sajeya WAV (21s–121s)!
  *  - 6 UNIQUE silky-smooth 2.6s royal transitions (Golden Lotus Bloom, Silk Ribbon Sweep,
  *    Floral Shower Cascade, Palace Parallax Drift, Starburst Bokeh Flare, Swirling Rose-Jasmine Ring)
- *  - Royal Indian Floral Artwork: swaying top marigold/rose/jasmine toran, breathing corner floral
- *    bouquets with emerald leaves, and 4 varieties of gently drifting petals & blossoms!
+ *  - Royal Indian Floral Artwork: breathing corner floral bouquets with emerald leaves,
+ *    and 4 varieties of gently drifting petals & blossoms!
  */
 
 import {
@@ -310,58 +310,6 @@ function drawRoyalFloralFrame(ctx, W, H, t, alpha = 0.88) {
   drawCornerFloralCluster(ctx, W + 18, -18, s, Math.PI * 0.75, t, alpha);
   drawCornerFloralCluster(ctx, -18, H + 18, s * 0.9, -Math.PI * 0.25, t, alpha * 0.92);
   drawCornerFloralCluster(ctx, W + 18, H + 18, s * 0.9, -Math.PI * 0.75, t, alpha * 0.92);
-
-  // Graceful swaying top toran garland kept tightly in the upper margin
-  const swags = land ? 5 : 3;
-  const spanW = W * (land ? 0.78 : 0.76);
-  const startX = (W - spanW) * 0.5;
-  const segW = spanW / swags;
-  const topY = land ? 14 : 20;
-  const sag = land ? 42 : 48;
-
-  ctx.save();
-  ctx.globalAlpha = alpha * 0.92;
-  for (let i = 0; i < swags; i++) {
-    const x0 = startX + i * segW;
-    const x1 = x0 + segW;
-    const midX = (x0 + x1) * 0.5;
-    const swayY = Math.sin(t * 0.85 + i * 0.9) * 3.5;
-
-    // Gold silk thread
-    ctx.strokeStyle = 'rgba(246, 214, 134, 0.6)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(x0, topY);
-    ctx.quadraticCurveTo(midX, topY + sag * 2 + swayY, x1, topY);
-    ctx.stroke();
-
-    // Alternating marigold, rose, and jasmine pearl beads along curve
-    const steps = 9;
-    for (let k = 1; k < steps; k++) {
-      const u = k / steps;
-      const bx = (1 - u) * (1 - u) * x0 + 2 * (1 - u) * u * midX + u * u * x1;
-      const by = (1 - u) * (1 - u) * topY + 2 * (1 - u) * u * (topY + sag * 2 + swayY) + u * u * topY;
-      if (k === Math.floor(steps / 2)) {
-        drawRoseBloom(ctx, bx, by, land ? 16 : 15, t * 0.08 + i, 0.96);
-        // Tiny hanging golden bell tassel at lowest center of each swag
-        ctx.strokeStyle = 'rgba(246, 214, 134, 0.72)';
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.moveTo(bx, by + 13);
-        ctx.lineTo(bx + swayY * 0.5, by + 36);
-        ctx.stroke();
-        ctx.fillStyle = '#FFE39A';
-        ctx.beginPath();
-        ctx.arc(bx + swayY * 0.5, by + 38, 4.5, 0, Math.PI * 2);
-        ctx.fill();
-      } else if (k % 2 === 0) {
-        drawMarigoldBloom(ctx, bx, by, land ? 12 : 11, -t * 0.1 + k, 0.95);
-      } else {
-        drawJasmineBloom(ctx, bx, by, land ? 10 : 9.5, t * 0.12 + k, 0.95);
-      }
-    }
-  }
-  ctx.restore();
 }
 
 function drawMaroonVelvet(ctx, W, H, t, assets, alpha = 0.26) {
