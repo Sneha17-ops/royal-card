@@ -59,16 +59,22 @@ export class CinemaAudioEngine {
     return this.ctx;
   }
 
-  async preload() {
+  async preload(timeoutMs = 15000) {
     const el = this._ensureElement();
-    if (el.readyState >= 1) return;
+    if (el.readyState >= 3) return;
     await new Promise((resolve) => {
-      const done = () => resolve();
+      let settled = false;
+      const done = () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve();
+      };
+      const timer = setTimeout(done, timeoutMs);
       el.addEventListener('canplaythrough', done, { once: true });
-      el.addEventListener('loadedmetadata', done, { once: true });
+      el.addEventListener('canplay', done, { once: true });
       el.addEventListener('error', done, { once: true });
-      el.load();
-      setTimeout(done, 1500);
+      if (el.readyState === 0) el.load();
     });
   }
 
@@ -128,5 +134,16 @@ export class CinemaAudioEngine {
       el.addEventListener('loadedmetadata', seekAndStart, { once: true });
       el.play().catch(() => {});
     }
+  }
+
+  /** Ensures audio buffer is ready before starting MediaRecorder so audio/video stay 100% locked */
+  async startForExport() {
+    const el = this._ensureElement();
+    this._ensureGraph(); // runs synchronously inside click gesture to unlock AudioContext!
+    if (el.readyState < 3) {
+      el.load();
+      await this.preload(20000);
+    }
+    this.playFrom(0);
   }
 }

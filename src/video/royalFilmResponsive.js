@@ -113,23 +113,44 @@ export function loadFilmAssets() {
   ]).then(([doors, courtyard, couple]) => ({ doors, courtyard, couple }));
 }
 
-function drawCover(ctx, img, W, H, { scale = 1, filter = 'none', alpha = 1 } = {}) {
-  if (!img || !img.complete || !img.naturalWidth) return;
+// Pre-filtered offscreen cache so we NEVER run expensive CPU ctx.filter per frame at 1080p!
+const _bgCache = new Map();
+
+function getFilteredCover(img, key, W, H, filter) {
+  if (!img || !img.complete || !img.naturalWidth) return null;
+  const cacheKey = `${key}_${W}x${H}`;
+  const cached = _bgCache.get(cacheKey);
+  if (cached) return cached;
+
+  const off = document.createElement('canvas');
+  off.width = W;
+  off.height = H;
+  const octx = off.getContext('2d');
   const ir = img.naturalWidth / img.naturalHeight;
   const cr = W / H;
   let dw, dh;
   if (ir > cr) {
-    dh = H * scale;
+    dh = H;
     dw = dh * ir;
   } else {
-    dw = W * scale;
+    dw = W;
     dh = dw / ir;
   }
+  octx.filter = filter;
+  octx.drawImage(img, (W - dw) * 0.5, (H - dh) * 0.5, dw, dh);
+  octx.filter = 'none';
+  _bgCache.set(cacheKey, off);
+  return off;
+}
+
+function drawCover(ctx, img, key, W, H, { scale = 1, filter = 'none', alpha = 1 } = {}) {
+  const pre = getFilteredCover(img, key, W, H, filter);
+  if (!pre) return;
+  const dw = W * scale;
+  const dh = H * scale;
   ctx.save();
   ctx.globalAlpha = alpha;
-  ctx.filter = filter;
-  ctx.drawImage(img, (W - dw) * 0.5, (H - dh) * 0.5, dw, dh);
-  ctx.filter = 'none';
+  ctx.drawImage(pre, (W - dw) * 0.5, (H - dh) * 0.5, dw, dh);
   ctx.restore();
 }
 
@@ -184,12 +205,12 @@ function drawMaroonVelvet(ctx, W, H, t, assets, alpha = 0.26) {
   ctx.fillRect(0, 0, W, H);
 
   if (assets.doors) {
-    drawCover(ctx, assets.doors, W, H, { scale: 1.03, filter: 'brightness(0.48) saturate(1.16)', alpha });
+    drawCover(ctx, assets.doors, 'doors_velvet', W, H, { scale: 1.03, filter: 'brightness(0.48) saturate(1.16)', alpha });
   }
 }
 
 function drawPalaceNight(ctx, W, H, assets, { scale = 1.04, dim = 0.54 } = {}) {
-  drawCover(ctx, assets.courtyard, W, H, {
+  drawCover(ctx, assets.courtyard, 'courtyard_night', W, H, {
     scale,
     filter: 'brightness(0.62) contrast(1.16) saturate(1.14) sepia(0.12)',
   });
