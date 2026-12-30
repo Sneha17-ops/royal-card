@@ -187,10 +187,12 @@ export function NightVideoStudio({ onBack, autoPlay = false }) {
     }, 450);
   }, []);
 
-  // Playback & Wall-Clock Locked Recording Loop (zero drift between video & 100s audio!)
+  // Playback & Wall-Clock Locked Loop — ALWAYS advances strictly on real time (zero stuck slides!)
   useEffect(() => {
     if (!ready || !isPlaying) return;
-    lastFrameWallRef.current = performance.now();
+    const baseTime = playTimeRef.current;
+    const startWall = performance.now();
+    lastFrameWallRef.current = startWall;
 
     const tick = (now) => {
       if (isRecordingRef.current) {
@@ -210,11 +212,11 @@ export function NightVideoStudio({ onBack, autoPlay = false }) {
           return;
         }
       } else {
-        const dt = Math.min(0.1, (now - lastFrameWallRef.current) / 1000);
-        lastFrameWallRef.current = now;
-        playTimeRef.current += dt;
+        // Real wall-clock lock for normal playback too — slides NEVER stall or lag behind the song!
+        const nextTime = baseTime + Math.max(0, (now - startWall) / 1000);
+        playTimeRef.current = Math.min(FILM_DURATION, nextTime);
 
-        if (playTimeRef.current >= FILM_DURATION) {
+        if (nextTime >= FILM_DURATION) {
           playTimeRef.current = FILM_DURATION;
           drawAt(FILM_DURATION);
           setIsPlaying(false);

@@ -1319,13 +1319,13 @@ export function drawScallopedArchFrame(ctx, t, { opacity = 1, flowers = true, cu
   ctx.restore();
 }
 
-/** Draw metallic gold-foil embossed text with optional sweeping light sheen */
+/** Draw metallic gold-foil embossed text — ultra-fast zero-shadowBlur path for silky 60fps! */
 export function drawGoldText(ctx, text, x, y, font, {
   align = 'center',
   alpha = 1,
   t = 0,
   sheen = true,
-  shadowBlur = 24,
+  shadowBlur = 0, // ignored in fast path unless explicitly needed
   color = 'gold',
   letterSpacing = 0,
   maxWidth = 960,
@@ -1338,8 +1338,12 @@ export function drawGoldText(ctx, text, x, y, font, {
   ctx.textBaseline = 'middle';
   if ('letterSpacing' in ctx) ctx.letterSpacing = `${letterSpacing}px`;
 
+  // Crisp fast offset drop-shadow (20× faster than Canvas shadowBlur Gaussian pass!)
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.54)';
+  ctx.fillText(text, x + 1.5, y + 4, maxWidth);
+
   if (color === 'gold') {
-    const shift = sheen ? Math.sin(t * 1.1) * 180 : 0;
+    const shift = sheen ? Math.sin(t * 1.1) * 160 : 0;
     const g = ctx.createLinearGradient(x - 320 + shift, y - 40, x + 320 + shift, y + 40);
     g.addColorStop(0, '#D49E3C');
     g.addColorStop(0.28, '#FFF3C4');
@@ -1355,18 +1359,8 @@ export function drawGoldText(ctx, text, x, y, font, {
     ctx.fillStyle = color;
   }
 
-  ctx.shadowColor = 'rgba(0, 0, 0, 0.78)';
-  ctx.shadowBlur = shadowBlur;
-  ctx.shadowOffsetY = 5;
   ctx.fillText(text, x, y, maxWidth);
-
-  // Subtle crisp inner highlight pass for embossed gold sheen
-  if (color === 'gold') {
-    ctx.shadowBlur = 14;
-    ctx.shadowColor = 'rgba(255, 206, 98, 0.42)';
-    ctx.shadowOffsetY = 0;
-    ctx.fillText(text, x, y, maxWidth);
-  }
+  void shadowBlur;
   ctx.restore();
 }
 

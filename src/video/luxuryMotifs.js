@@ -69,93 +69,115 @@ export function drawPlumVelvetBackdrop(ctx, t, { warmth = 0.5, bokehAlpha = 1 } 
   }
 }
 
-/** Intricate multi-tier antique-gold lotus mandala (crisp filigree linework) */
-export function drawDetailedMandala(ctx, cx, cy, r, angle = 0, { alpha = 0.45, color = '#F4CD73', rings = 4 } = {}) {
-  if (alpha <= 0.005) return;
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.rotate(angle);
-  ctx.globalAlpha = alpha;
-  ctx.strokeStyle = color;
-  ctx.fillStyle = color;
+// Offscreen sprite cache for drawDetailedMandala — turns 210 stroked paths/frame into 1 GPU drawImage!
+const _mandalaCache = new Map();
 
-  // Outer scalloped beaded ring
+function getMandalaSprite(color, rings) {
+  const key = `${color}_${rings}`;
+  const cached = _mandalaCache.get(key);
+  if (cached) return cached;
+
+  const size = 560;
+  const half = size * 0.5;
+  const r = 230;
+  const off = document.createElement('canvas');
+  off.width = size;
+  off.height = size;
+  const c = off.getContext('2d');
+  c.translate(half, half);
+  c.strokeStyle = color;
+  c.fillStyle = color;
+
   const outerPetals = 24;
-  ctx.lineWidth = 1.6;
-  ctx.beginPath();
-  ctx.arc(0, 0, r, 0, Math.PI * 2);
-  ctx.stroke();
+  c.lineWidth = 2.0;
+  c.beginPath();
+  c.arc(0, 0, r, 0, Math.PI * 2);
+  c.stroke();
 
-  ctx.beginPath();
-  ctx.arc(0, 0, r * 0.94, 0, Math.PI * 2);
-  ctx.stroke();
+  c.beginPath();
+  c.arc(0, 0, r * 0.94, 0, Math.PI * 2);
+  c.stroke();
 
   for (let i = 0; i < outerPetals; i++) {
-    ctx.save();
-    ctx.rotate((i / outerPetals) * Math.PI * 2);
-    // Scallop lotus tip
-    ctx.beginPath();
-    ctx.moveTo(0, -r * 0.72);
-    ctx.bezierCurveTo(r * 0.12, -r * 0.82, r * 0.1, -r * 0.95, 0, -r * 1.03);
-    ctx.bezierCurveTo(-r * 0.1, -r * 0.95, -r * 0.12, -r * 0.82, 0, -r * 0.72);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(0, -r * 1.07, Math.max(1.8, r * 0.014), 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+    c.save();
+    c.rotate((i / outerPetals) * Math.PI * 2);
+    c.beginPath();
+    c.moveTo(0, -r * 0.72);
+    c.bezierCurveTo(r * 0.12, -r * 0.82, r * 0.1, -r * 0.95, 0, -r * 1.03);
+    c.bezierCurveTo(-r * 0.1, -r * 0.95, -r * 0.12, -r * 0.82, 0, -r * 0.72);
+    c.stroke();
+    c.beginPath();
+    c.arc(0, -r * 1.07, 3.2, 0, Math.PI * 2);
+    c.fill();
+    c.restore();
   }
 
   if (rings >= 2) {
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.arc(0, 0, r * 0.72, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.setLineDash([4, 6]);
-    ctx.beginPath();
-    ctx.arc(0, 0, r * 0.66, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.setLineDash([]);
+    c.lineWidth = 1.7;
+    c.beginPath();
+    c.arc(0, 0, r * 0.72, 0, Math.PI * 2);
+    c.stroke();
+    c.setLineDash([5, 7]);
+    c.beginPath();
+    c.arc(0, 0, r * 0.66, 0, Math.PI * 2);
+    c.stroke();
+    c.setLineDash([]);
 
     const midPetals = 16;
     for (let i = 0; i < midPetals; i++) {
-      ctx.save();
-      ctx.rotate((i / midPetals) * Math.PI * 2);
-      ctx.beginPath();
-      ctx.moveTo(0, -r * 0.36);
-      ctx.quadraticCurveTo(r * 0.14, -r * 0.56, 0, -r * 0.71);
-      ctx.quadraticCurveTo(-r * 0.14, -r * 0.56, 0, -r * 0.36);
-      ctx.stroke();
-      ctx.restore();
+      c.save();
+      c.rotate((i / midPetals) * Math.PI * 2);
+      c.beginPath();
+      c.moveTo(0, -r * 0.36);
+      c.quadraticCurveTo(r * 0.14, -r * 0.56, 0, -r * 0.71);
+      c.quadraticCurveTo(-r * 0.14, -r * 0.56, 0, -r * 0.36);
+      c.stroke();
+      c.restore();
     }
   }
 
   if (rings >= 3) {
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.arc(0, 0, r * 0.36, 0, Math.PI * 2);
-    ctx.stroke();
+    c.lineWidth = 1.5;
+    c.beginPath();
+    c.arc(0, 0, r * 0.36, 0, Math.PI * 2);
+    c.stroke();
     const inPetals = 12;
     for (let i = 0; i < inPetals; i++) {
-      ctx.save();
-      ctx.rotate((i / inPetals) * Math.PI * 2);
-      ctx.beginPath();
-      ctx.moveTo(0, -r * 0.12);
-      ctx.quadraticCurveTo(r * 0.09, -r * 0.25, 0, -r * 0.35);
-      ctx.quadraticCurveTo(-r * 0.09, -r * 0.25, 0, -r * 0.12);
-      ctx.stroke();
-      ctx.restore();
+      c.save();
+      c.rotate((i / inPetals) * Math.PI * 2);
+      c.beginPath();
+      c.moveTo(0, -r * 0.12);
+      c.quadraticCurveTo(r * 0.09, -r * 0.25, 0, -r * 0.35);
+      c.quadraticCurveTo(-r * 0.09, -r * 0.25, 0, -r * 0.12);
+      c.stroke();
+      c.restore();
     }
   }
 
   if (rings >= 4) {
-    ctx.beginPath();
-    ctx.arc(0, 0, r * 0.12, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(0, 0, r * 0.05, 0, Math.PI * 2);
-    ctx.fill();
+    c.beginPath();
+    c.arc(0, 0, r * 0.12, 0, Math.PI * 2);
+    c.stroke();
+    c.beginPath();
+    c.arc(0, 0, r * 0.05, 0, Math.PI * 2);
+    c.fill();
   }
 
+  const entry = { off, drawRatio: size / (r * 2) };
+  _mandalaCache.set(key, entry);
+  return entry;
+}
+
+/** Intricate multi-tier antique-gold lotus mandala (cached offscreen sprite for silky 60fps!) */
+export function drawDetailedMandala(ctx, cx, cy, r, angle = 0, { alpha = 0.45, color = '#F4CD73', rings = 4 } = {}) {
+  if (alpha <= 0.005 || r <= 1) return;
+  const sprite = getMandalaSprite(color, rings);
+  const drawSize = r * 2 * sprite.drawRatio;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.translate(cx, cy);
+  ctx.rotate(angle);
+  ctx.drawImage(sprite.off, -drawSize * 0.5, -drawSize * 0.5, drawSize, drawSize);
   ctx.restore();
 }
 

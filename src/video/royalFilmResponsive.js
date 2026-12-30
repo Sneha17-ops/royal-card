@@ -222,20 +222,35 @@ function drawPalaceNight(ctx, W, H, assets, { scale = 1.04, dim = 0.54 } = {}) {
   ctx.fillRect(0, 0, W, H);
 }
 
+// Cached soft golden bokeh sprite (zero per-frame gradient allocations!)
+let _bokehSprite = null;
+function getBokehSprite() {
+  if (_bokehSprite) return _bokehSprite;
+  const c = document.createElement('canvas');
+  c.width = 96;
+  c.height = 96;
+  const g = c.getContext('2d');
+  const rg = g.createRadialGradient(48, 48, 2, 48, 48, 48);
+  rg.addColorStop(0, 'rgba(255, 232, 162, 1)');
+  rg.addColorStop(0.5, 'rgba(242, 186, 86, 0.35)');
+  rg.addColorStop(1, 'rgba(232, 168, 72, 0)');
+  g.fillStyle = rg;
+  g.fillRect(0, 0, 96, 96);
+  _bokehSprite = c;
+  return c;
+}
+
 function drawAtmosphere(ctx, W, H, t, { petals = 0.7 } = {}) {
+  const orb = getBokehSprite();
   ctx.save();
   ctx.globalCompositeOperation = 'screen';
   for (const b of BOKEH) {
     const y = (((b.v + t * b.vy) % 1.16) + 1.16) % 1.16 * H - H * 0.08;
     const x = (((b.u + t * b.vx) % 1.12) + 1.12) % 1.12 * W - W * 0.06 + Math.sin(t * 0.22 + b.phase) * 18;
     const tw = 0.68 + 0.32 * Math.sin(t * 0.65 + b.phase);
-    const rg = ctx.createRadialGradient(x, y, 2, x, y, b.r);
-    rg.addColorStop(0, `rgba(255, 228, 150, ${(b.alpha * tw).toFixed(3)})`);
-    rg.addColorStop(1, 'rgba(232, 168, 72, 0)');
-    ctx.fillStyle = rg;
-    ctx.beginPath();
-    ctx.arc(x, y, b.r, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.globalAlpha = b.alpha * tw;
+    const d = b.r * 2;
+    ctx.drawImage(orb, x - b.r, y - b.r, d, d);
   }
   ctx.restore();
 
@@ -251,11 +266,7 @@ function drawAtmosphere(ctx, W, H, t, { petals = 0.7 } = {}) {
     ctx.rotate(p.rot + t * p.rotSpeed);
     if (p.kind === 'rose') {
       ctx.scale(Math.max(0.28, Math.abs(flip)), 1);
-      const rg = ctx.createRadialGradient(-2, -2, 1, 0, 0, p.size);
-      rg.addColorStop(0, '#D43255');
-      rg.addColorStop(0.65, '#8F0F2B');
-      rg.addColorStop(1, '#4C0617');
-      ctx.fillStyle = rg;
+      ctx.fillStyle = '#B81C3E';
       ctx.beginPath();
       ctx.moveTo(0, -p.size);
       ctx.bezierCurveTo(p.size * 0.9, -p.size * 0.56, p.size * 0.85, p.size * 0.66, 0, p.size);
@@ -272,17 +283,10 @@ function drawAtmosphere(ctx, W, H, t, { petals = 0.7 } = {}) {
       ctx.closePath();
       ctx.fill();
     } else {
-      // Soft twinkling starlight spark
       const tw = 0.45 + 0.55 * Math.abs(Math.sin(t * 2.2 + p.flipPhase));
       ctx.globalAlpha = p.alpha * petals * calm * tw;
-      const sg = ctx.createRadialGradient(0, 0, 0.5, 0, 0, p.size * 0.95);
-      sg.addColorStop(0, '#FFF6DA');
-      sg.addColorStop(0.45, 'rgba(255, 214, 120, 0.65)');
-      sg.addColorStop(1, 'rgba(255, 190, 82, 0)');
-      ctx.fillStyle = sg;
-      ctx.beginPath();
-      ctx.arc(0, 0, p.size * 0.95, 0, Math.PI * 2);
-      ctx.fill();
+      const d = p.size * 1.9;
+      ctx.drawImage(orb, -d * 0.5, -d * 0.5, d, d);
     }
     ctx.restore();
   }
