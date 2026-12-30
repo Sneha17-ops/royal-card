@@ -11,7 +11,10 @@ export const WEDDING_CONFIG = {
   brideParents: 'D/o Smt. Neera Singh & Mr. Vijay Bahadur Singh',
   groomName: 'Suyasha',
   groomParents: 'S/o Smt. Sandhya Singh & Mr. Satyendra Singh',
-  couplePhoto: '/assets/couple-photo.jpeg',
+  couplePhoto: '/assets/couple-photo-3.jpeg',
+  couplePhotoCard: '/assets/couple-photo-3.jpeg',
+  couplePhotoVideo: '/assets/couple-photo-2.jpeg',
+  couplePhotoPdf: '/assets/couple-photo.jpeg',
 
   saveTheDateLabel: 'Save The Date',
   day: '27',

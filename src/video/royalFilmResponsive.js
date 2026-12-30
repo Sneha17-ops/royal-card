@@ -109,7 +109,7 @@ export function loadFilmAssets() {
   return Promise.all([
     loadImg('/assets/velvet-doors.jpg'),
     loadImg('/assets/palace-courtyard.jpg'),
-    loadImg('/assets/couple-photo.jpeg'),
+    loadImg('/assets/couple-photo-2.jpeg'),
   ]).then(([doors, courtyard, couple]) => ({ doors, courtyard, couple }));
 }
 
@@ -422,10 +422,13 @@ function drawCoupleCircle(ctx, img, cx, cy, r, t, alpha) {
   if (img?.complete && img.naturalWidth > 0) {
     const iw = img.naturalWidth;
     const ih = img.naturalHeight;
-    const side = iw * 0.62;
+    // Framed cleanly around couple-photo-2 (smiling faces + joined hands + royal attire)
+    const side = iw * 0.86;
+    const sx = iw * 0.08;
+    const sy = ih * 0.07;
     const breathe = 1 + 0.024 * Math.sin(t * 0.5);
     const ds = r * 2 * breathe;
-    ctx.drawImage(img, iw * 0.22, ih * 0.22, side, side, -ds * 0.5, -ds * 0.5, ds, ds);
+    ctx.drawImage(img, sx, sy, side, side, -ds * 0.5, -ds * 0.5, ds, ds);
   }
   ctx.restore();
 

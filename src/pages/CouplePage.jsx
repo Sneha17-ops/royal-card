@@ -100,10 +100,10 @@ export function CouplePage({ onOpenVideo, onReplay }) {
             transition={{ duration: 6.5, repeat: Infinity, ease: 'easeInOut' }}
           >
             <motion.img
-              src={WEDDING_CONFIG.couplePhoto}
+              src={WEDDING_CONFIG.couplePhotoCard}
               alt={`${WEDDING_CONFIG.brideName} and ${WEDDING_CONFIG.groomName}`}
               className="couple-real-photo"
-              animate={{ scale: [1.7, 1.78, 1.7] }}
+              animate={{ scale: [1.0, 1.06, 1.0] }}
               transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }}
             />
             <span className="couple-photo-sheen" aria-hidden="true" />

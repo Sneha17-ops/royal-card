@@ -65,6 +65,64 @@ export default function App() {
   const toastTimerRef = useRef(null);
   const touchStartRef = useRef(null);
   const wheelLockRef = useRef(false);
+  const autoUnsealedRef = useRef(false);
+
+  // Auto-unseal directly when opened via the Royal PDF button (?unseal=1) — NO AS seal click needed!
+  useEffect(() => {
+    let wantUnseal = false;
+    try {
+      wantUnseal = new URLSearchParams(window.location.search).get('unseal') === '1';
+    } catch {
+      wantUnseal = false;
+    }
+    if (!wantUnseal || showVideoStudio || autoUnsealedRef.current) return;
+    autoUnsealedRef.current = true;
+
+    let unlocked = false;
+    const removeUnlockListeners = () => {
+      window.removeEventListener('pointerdown', unlockAudioOnFirstTouch);
+      window.removeEventListener('touchstart', unlockAudioOnFirstTouch);
+      window.removeEventListener('click', unlockAudioOnFirstTouch);
+      window.removeEventListener('keydown', unlockAudioOnFirstTouch);
+    };
+    const unlockAudioOnFirstTouch = () => {
+      if (unlocked) return;
+      unlocked = true;
+      removeUnlockListeners();
+      if (!shehnaiEngine.isPlaying && !shehnaiEngine.ended) {
+        shehnaiEngine.playFromStart();
+      }
+    };
+    const unsubAudioCheck = shehnaiEngine.subscribe((playing) => {
+      if (playing) {
+        unlocked = true;
+        removeUnlockListeners();
+      }
+    });
+
+    const timer = setTimeout(() => {
+      setDoorsOpen(true);
+      setPageState([0, 1]);
+      shehnaiEngine.playFromStart();
+      setTimeout(() => {
+        petalRef.current?.burst(window.innerWidth / 2, window.innerHeight * 0.45, 48);
+      }, 850);
+
+      // If browser blocks unmuted autoplay on initial load, start Ganesh song on first tap anywhere
+      if (!unlocked) {
+        window.addEventListener('pointerdown', unlockAudioOnFirstTouch, { passive: true });
+        window.addEventListener('touchstart', unlockAudioOnFirstTouch, { passive: true });
+        window.addEventListener('click', unlockAudioOnFirstTouch, { passive: true });
+        window.addEventListener('keydown', unlockAudioOnFirstTouch, { passive: true });
+      }
+    }, 450);
+
+    return () => {
+      clearTimeout(timer);
+      unsubAudioCheck();
+      removeUnlockListeners();
+    };
+  }, [showVideoStudio]);
 
   const showToast = useCallback((msg) => {
     setToast(msg);
